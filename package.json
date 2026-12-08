@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:build": "node --test tests/build/",
     "capturas": "node scripts/capturas.mjs",
+    "imagens": "node scripts/gerar-imagens.mjs",
     "verificar": "npm run check && npm run test && npm run build && npm run test:build"
   },
   "dependencies": {

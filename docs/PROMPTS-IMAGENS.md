@@ -7,6 +7,11 @@ As 3 imagens ficam **atrás** das cenas desenhadas em código de cada quadro da 
 2. Salve em `public/quadros/` com os nomes abaixo.
 3. Preencha `imagem` em `src/data/forja.ts`, por exemplo `imagem: "/quadros/quadro-1-caos.webp"`.
 
+**Atalho com a API do Gemini:** `npm run imagens` gera as 3 imagens direto em `public/quadros/`.
+- A chave vem de `GEMINI_API_KEY` ou do `.env` do FORJA e não é impressa nem gravada.
+- Em 08/12/2026 a chave do FORJA respondeu 429 (sem cota de imagem) em todos os modelos de imagem, porque o plano gratuito do AI Studio não inclui geração de imagem.
+- Com o faturamento ativo, o comando funciona. Sem ele, gere pelo app do Gemini com os prompts abaixo.
+
 **Formato:** 16:10 horizontal (ex.: 1600×1000), WebP ou JPG, até ~300 KB cada. No celular a imagem é recortada pelo centro, então mantenha o personagem no meio.
 
 **Regras para todas:**
