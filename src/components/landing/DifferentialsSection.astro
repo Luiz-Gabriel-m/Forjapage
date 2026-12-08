@@ -1,0 +1,90 @@
+---
+import Icone from "./Icone";
+import { DIFERENCIAIS, SEGURANCA, TAMBEM_CONECTA } from "@/data/forja";
+---
+
+<section id="diferenciais" aria-labelledby="titulo-diferenciais" class="scroll-mt-20 border-t border-line py-20 sm:py-28">
+  <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+    <div>
+      <h2 id="titulo-diferenciais" class="font-tactical text-4xl font-bold leading-tight text-text sm:text-5xl">Diferenciais</h2>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+        Funciona onde você já está: uma mensagem no WhatsApp ou uma foto já registram o gasto ou a refeição.
+      </p>
+
+      <ul class="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+        {
+          DIFERENCIAIS.map((d) => (
+            <li class="flex gap-4">
+              <span class="grid size-11 shrink-0 place-items-center rounded-lg border-2 border-ink bg-amber text-on-amber shadow-[3px_3px_0_0_var(--forja-ink)]">
+                <Icone nome={d.icone} className="size-5" />
+              </span>
+              <div>
+                <h3 class="font-tactical text-xl font-bold text-text">{d.titulo}</h3>
+                <p class="mt-1 text-[15px] leading-relaxed text-muted">{d.texto}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3 class="mt-12 font-tactical text-lg font-bold text-text">Também conecta</h3>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-3">
+        {
+          TAMBEM_CONECTA.map((i) => (
+            <li class="flex gap-3">
+              <Icone nome={i.icone} className="mt-0.5 size-5 shrink-0 text-steel" />
+              <div>
+                <p class="flex flex-wrap items-center gap-2 font-tactical text-base font-bold text-text">
+                  {i.nome}
+                  {"status" in i ? (
+                    <span class="rounded-full border border-line-strong px-2 py-0.5 font-sans text-[11px] font-medium text-muted">
+                      {i.status}
+                    </span>
+                  ) : null}
+                </p>
+                <p class="mt-0.5 text-sm leading-relaxed text-muted">{i.texto}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Exemplo de conversa: sem número (a conta conecta por código; o número fica cifrado e mascarado) -->
+    <figure class="forja-quadro rounded-sm bg-surface" aria-label="Exemplo de conversa com o FORJA no WhatsApp">
+      <div class="flex items-center gap-3 border-b border-line px-4 py-3">
+        <img src="/forja-icone.svg" alt="" width="36" height="36" class="size-9 rounded-full" />
+        <div>
+          <p class="font-tactical text-base font-bold text-text">FORJA</p>
+          <p class="text-xs text-muted">Número conectado por código · •••• mascarado</p>
+        </div>
+      </div>
+      <div class="forja-halftone space-y-3 p-4 text-sm">
+        <p class="ml-auto w-fit max-w-[85%] rounded-lg rounded-br-sm bg-amber px-3 py-2 text-on-amber">gastei 32 no almoço</p>
+        <p class="w-fit max-w-[90%] rounded-lg rounded-bl-sm border border-line bg-elevated px-3 py-2 text-text">
+          Lancei R$ 32,00 em Alimentação. Ainda sobram R$ 418,00 no orçamento do mês.
+        </p>
+        <p class="ml-auto w-fit max-w-[85%] rounded-lg rounded-br-sm bg-amber px-3 py-2 text-on-amber">esse foi meu almoço 📷</p>
+        <p class="w-fit max-w-[90%] rounded-lg rounded-bl-sm border border-line bg-elevated px-3 py-2 text-text">
+          Almoço marcado: cerca de 640 kcal e 42 g de proteína. +XP e combo x2 hoje.
+        </p>
+      </div>
+      <figcaption class="border-t border-line px-4 py-2.5 text-xs text-muted">Exemplo ilustrativo de uso.</figcaption>
+    </figure>
+  </div>
+
+  <div id="seguranca" class="mx-auto mt-16 max-w-6xl scroll-mt-20 px-4 sm:px-6">
+    <h3 class="font-tactical text-2xl font-bold text-text">Segurança em detalhe</h3>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        SEGURANCA.map((s) => (
+          <li class="forja-card p-5">
+            <Icone nome={s.icone} className="size-6 text-steel" />
+            <p class="mt-3 font-tactical text-lg font-bold text-text">{s.titulo}</p>
+            <p class="mt-1 text-sm leading-relaxed text-muted">{s.texto}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

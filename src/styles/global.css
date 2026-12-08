@@ -1,0 +1,273 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/rajdhani/600.css";
+@import "@fontsource/rajdhani/700.css";
+
+/* ==========================================================================
+   FORJA — tokens "Batcaverna" (mesmos valores de frontend/assets/css/forja-theme.css)
+   Modo Noite é o padrão; html[data-modo="claro"] troca só os tokens.
+   ========================================================================== */
+:root {
+  --forja-base: #0b0e14;
+  --forja-surface: #12161f;
+  --forja-elevated: #1a1d26;
+  --forja-line: #252935;
+  --forja-line-strong: #343947;
+  --forja-text: #dde1e8;
+  --forja-muted: #8b91a1;
+  --forja-faint: #5b6172;
+  --forja-amber: #f59e0b;
+  --forja-amber-hover: #fbbf24;
+  --forja-amber-soft: rgba(245, 158, 11, 0.16);
+  --forja-on-amber: #0b0e14;
+  --forja-steel: #38bdf8;
+  --forja-ok: #22c55e;
+  --forja-critical: #ef4444;
+  --forja-critical-soft: rgba(239, 68, 68, 0.14);
+  --forja-metal-top: rgba(255, 255, 255, 0.16);
+  --forja-metal-side: rgba(255, 255, 255, 0.07);
+  --forja-halftone: rgba(245, 158, 11, 0.13);
+  --forja-ink: #05070b; /* contorno dos quadros */
+  --forja-caption: #f5c542; /* caixa de narração do quadrinho */
+  --forja-on-caption: #14110a;
+  --forja-radius: 14px;
+
+  /* variáveis do shadcn/ui apontando para os tokens do FORJA */
+  --background: var(--forja-base);
+  --foreground: var(--forja-text);
+  --card: var(--forja-surface);
+  --card-foreground: var(--forja-text);
+  --primary: var(--forja-amber);
+  --primary-foreground: var(--forja-on-amber);
+  --secondary: var(--forja-elevated);
+  --secondary-foreground: var(--forja-text);
+  --muted: var(--forja-elevated);
+  --muted-foreground: var(--forja-muted);
+  --accent: var(--forja-elevated);
+  --accent-foreground: var(--forja-text);
+  --destructive: var(--forja-critical);
+  --border: var(--forja-line);
+  --input: var(--forja-line-strong);
+  --ring: var(--forja-amber);
+  --radius: var(--forja-radius);
+  color-scheme: dark;
+}
+
+html[data-modo="claro"] {
+  --forja-base: #eef0f3;
+  --forja-surface: #ffffff;
+  --forja-elevated: #f3f4f7;
+  --forja-line: #dcdfe5;
+  --forja-line-strong: #c4c8d0;
+  --forja-text: #151821;
+  --forja-muted: #4a5162;
+  --forja-faint: #646b7c;
+  --forja-amber: #9a4a07;
+  --forja-amber-hover: #7c3a06;
+  --forja-amber-soft: rgba(154, 74, 7, 0.1);
+  --forja-on-amber: #ffffff;
+  --forja-steel: #0369a1;
+  --forja-ok: #166534;
+  --forja-critical: #b91c1c;
+  --forja-critical-soft: rgba(185, 28, 28, 0.1);
+  --forja-metal-top: rgba(15, 18, 25, 0.1);
+  --forja-metal-side: rgba(15, 18, 25, 0.1);
+  --forja-halftone: rgba(154, 74, 7, 0.12);
+  --forja-ink: #151821;
+  --forja-caption: #fde68a;
+  --forja-on-caption: #1c1405;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-canvas: var(--forja-base);
+  --color-surface: var(--forja-surface);
+  --color-elevated: var(--forja-elevated);
+  --color-line: var(--forja-line);
+  --color-line-strong: var(--forja-line-strong);
+  --color-text: var(--forja-text);
+  --color-muted: var(--forja-muted);
+  --color-faint: var(--forja-faint);
+  --color-amber: var(--forja-amber);
+  --color-amber-hover: var(--forja-amber-hover);
+  --color-amber-soft: var(--forja-amber-soft);
+  --color-on-amber: var(--forja-on-amber);
+  --color-steel: var(--forja-steel);
+  --color-ok: var(--forja-ok);
+  --color-critical: var(--forja-critical);
+  --color-critical-soft: var(--forja-critical-soft);
+  --color-ink: var(--forja-ink);
+  --color-caption: var(--forja-caption);
+  --color-on-caption: var(--forja-on-caption);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-tactical: "Rajdhani", "Inter Variable", system-ui, sans-serif;
+  --font-data: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * {
+    border-color: var(--forja-line);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  html,
+  body {
+    background: var(--forja-base);
+    color: var(--forja-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--forja-amber);
+    color: var(--forja-on-amber);
+  }
+  :focus-visible {
+    outline: 2px solid var(--forja-amber);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Card com borda metálica (padrão do app desde o Dia 45) */
+  .forja-card {
+    background: var(--forja-surface);
+    border: 1px solid var(--forja-metal-side);
+    border-top-color: var(--forja-metal-top);
+    border-radius: var(--forja-radius);
+  }
+
+  /* Retícula de quadrinho (meio-tom) */
+  .forja-halftone {
+    background-image: radial-gradient(var(--forja-halftone) 1.2px, transparent 1.3px);
+    background-size: 9px 9px;
+  }
+
+  /* Linhas de velocidade a partir do centro */
+  .forja-speedlines {
+    /* SVG estático: repeating-conic-gradient em tela cheia travava a renderização (ver desafios/) */
+    background: url("/linhas-velocidade.svg") center / cover no-repeat;
+  }
+
+  /* Quadro do quadrinho: contorno de tinta grosso + sombra dura */
+  .forja-quadro {
+    border: 3px solid var(--forja-ink);
+    box-shadow:
+      0 0 0 1px var(--forja-line-strong),
+      8px 8px 0 0 var(--forja-ink);
+  }
+
+  /* Caixa de narração */
+  .forja-caption {
+    background: var(--forja-caption);
+    color: var(--forja-on-caption);
+    border: 2.5px solid var(--forja-ink);
+    box-shadow: 4px 4px 0 0 var(--forja-ink);
+  }
+
+  /* Balão de fala com rabicho */
+  .forja-balao {
+    position: relative;
+    background: #fbfbf8;
+    color: #14161c;
+    border: 2.5px solid var(--forja-ink);
+    border-radius: 999px;
+  }
+  .forja-balao::after {
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    left: 28px;
+    border-width: 14px 10px 0 2px;
+    border-style: solid;
+    border-color: var(--forja-ink) transparent transparent transparent;
+  }
+  .forja-balao::before {
+    content: "";
+    position: absolute;
+    bottom: -9px;
+    left: 30px;
+    border-width: 10px 7px 0 2px;
+    border-style: solid;
+    border-color: #fbfbf8 transparent transparent transparent;
+    z-index: 1;
+  }
+
+  .forja-cursor {
+    display: inline-block;
+    width: 0.55ch;
+    height: 1em;
+    margin-left: 1px;
+    vertical-align: -0.12em;
+    background: currentColor;
+    animation: forja-pisca 1s steps(1) infinite;
+  }
+}
+
+/* Desempenho: quadro que não está na tela não anima (evita repintar camadas grandes a cada quadro) */
+.forja-quadro:not([data-estado="ativo"]):is([data-estado]) * {
+  animation: none !important;
+}
+
+@keyframes forja-pisca {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes forja-faisca {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx, 0), var(--dy, -60px)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes forja-treme {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

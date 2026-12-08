@@ -1,0 +1,44 @@
+---
+import { Flame } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { APP_URL, INSTALAR_URL } from "@/data/forja";
+---
+
+<section aria-labelledby="titulo-cta" class="relative overflow-hidden border-t border-line py-24 sm:py-32">
+  <div class="forja-speedlines absolute inset-0 opacity-50" aria-hidden="true"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,var(--forja-amber-soft),transparent_60%)]" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
+    <h2 id="titulo-cta" class="font-tactical text-5xl font-bold leading-[0.95] text-text sm:text-7xl">Acende a forja hoje.</h2>
+    <p class="mx-auto mt-5 max-w-xl text-base text-muted sm:text-lg">
+      Crie a conta, responda às perguntas da primeira tela e o primeiro XP entra no mesmo dia. Funciona no navegador, no
+      Android e no iPhone.
+    </p>
+    <a
+      href={APP_URL}
+      rel="noopener"
+      class={cn(
+        buttonVariants({ size: "lg" }),
+        "mt-9 h-13 border-2 border-ink px-8 font-tactical text-xl font-bold shadow-[5px_5px_0_0_var(--forja-ink)] hover:bg-amber-hover",
+      )}
+    >
+      <Flame className="size-5" aria-hidden="true" />
+      Começar no FORJA
+    </a>
+  </div>
+</section>
+
+<footer class="border-t border-line py-8">
+  <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-muted sm:flex-row sm:px-6">
+    <p class="flex items-center gap-2">
+      <img src="/forja-icone.svg" alt="" width="20" height="20" class="size-5 rounded" />
+      FORJA, painel de comando pessoal
+    </p>
+    <nav aria-label="Rodapé" class="flex gap-5">
+      <a href="#seguranca" class="hover:text-text">Segurança</a>
+      <a href="#planos" class="hover:text-text">Planos</a>
+      <a href={INSTALAR_URL} rel="noopener" class="hover:text-text">Como instalar</a>
+      <a href={APP_URL} rel="noopener" class="hover:text-text">Abrir o app</a>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,39 @@
+---
+import "@/styles/global.css";
+import { APP_URL } from "@/data/forja";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "FORJA — sua rotina como um jogo de progressão",
+  description = "Dieta, treinos, rotina, finanças e metas num só painel, com XP, patentes, combos, mapa 3D das metas e o Boss Satoshi.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0b0e14" />
+    <script is:inline src="/tema-inicial.js"></script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/forja-icone.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/forja-512.png" />
+    <meta property="og:locale" content="pt_BR" />
+    <link rel="preconnect" href={APP_URL} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body class="min-h-svh overflow-x-clip">
+    <slot />
+  </body>
+</html>

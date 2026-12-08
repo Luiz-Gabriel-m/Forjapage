@@ -1,0 +1,31 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SiteHeader from "@/components/landing/SiteHeader.astro";
+import WhatIsSection from "@/components/landing/WhatIsSection.astro";
+import AreasSection from "@/components/landing/AreasSection.astro";
+import GameSection from "@/components/landing/GameSection.astro";
+import DifferentialsSection from "@/components/landing/DifferentialsSection.astro";
+import AccessSection from "@/components/landing/AccessSection.astro";
+import FinalCta from "@/components/landing/FinalCta.astro";
+import { ForjaScrollComic } from "@/components/ui/forja-scroll-comic";
+import { ABERTURA, FECHAMENTO, PAINEIS } from "@/data/forja";
+---
+
+<Layout>
+  <SiteHeader />
+  <main id="topo">
+    <!-- 1. Abertura: a história em quadrinhos por rolagem -->
+    <ForjaScrollComic client:load panels={PAINEIS} intro={ABERTURA} closing={FECHAMENTO} skipTo="o-que-e" />
+    <!-- 2. O que é o FORJA -->
+    <WhatIsSection />
+    <!-- 3. As 12 áreas -->
+    <AreasSection />
+    <!-- 4. Como funciona (XP, patentes, combo, ofensiva, missões, competições, Boss) -->
+    <GameSection />
+    <!-- 5. Diferenciais (WhatsApp cifrado, IA Gemini, Android/iOS, segurança) -->
+    <DifferentialsSection />
+    <!-- 6. CTAs, planos e links de acesso -->
+    <AccessSection />
+  </main>
+  <FinalCta />
+</Layout>

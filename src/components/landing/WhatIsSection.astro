@@ -1,0 +1,35 @@
+---
+import Icone from "./Icone";
+import { O_QUE_E } from "@/data/forja";
+---
+
+<section id="o-que-e" aria-labelledby="titulo-o-que-e" class="scroll-mt-20 border-t border-line py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-end">
+      <div>
+        <h2 id="titulo-o-que-e" class="font-tactical text-4xl font-bold leading-tight text-text sm:text-5xl">O que é o FORJA</h2>
+        <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+          Um app de gestão pessoal que funciona como um jogo de vida real. Você cuida do corpo, da rotina e do dinheiro, e
+          o FORJA transforma isso em progresso que dá para ver.
+        </p>
+      </div>
+      <p class="font-tactical text-2xl font-semibold leading-snug text-text sm:text-3xl lg:text-right">
+        Nada de pontos por abrir o app.<br class="hidden sm:block" /> Só conta o que você fez de verdade.
+      </p>
+    </div>
+
+    <ul class="mt-12 grid gap-4 md:grid-cols-3">
+      {
+        O_QUE_E.map((item) => (
+          <li class="forja-card p-6">
+            <span class="grid size-11 place-items-center rounded-lg border-2 border-ink bg-amber text-on-amber shadow-[3px_3px_0_0_var(--forja-ink)]">
+              <Icone nome={item.icone} className="size-5" />
+            </span>
+            <h3 class="mt-4 font-tactical text-xl font-bold text-text">{item.titulo}</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-muted">{item.texto}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

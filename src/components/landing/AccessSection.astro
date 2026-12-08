@@ -1,0 +1,100 @@
+---
+import { Check } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import Icone from "./Icone";
+import { APP_URL, LINKS_ACESSO, PLANOS } from "@/data/forja";
+---
+
+<section id="acesso" aria-labelledby="titulo-acesso" class="scroll-mt-20 border-t border-line bg-surface/40 py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="max-w-2xl">
+      <h2 id="titulo-acesso" class="font-tactical text-4xl font-bold leading-tight text-text sm:text-5xl">Comece agora</h2>
+      <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+        Abra no navegador ou instale no celular. A conta é grátis e o primeiro XP entra no mesmo dia.
+      </p>
+    </div>
+
+    <ul class="mt-10 grid gap-4 md:grid-cols-3">
+      {
+        LINKS_ACESSO.map((l, i) => (
+          <li>
+            <a
+              href={l.href}
+              rel="noopener"
+              class:list={[
+                "group flex h-full gap-4 rounded-[var(--forja-radius)] border-2 p-5 transition-colors",
+                i === 0
+                  ? "border-ink bg-amber text-on-amber shadow-[4px_4px_0_0_var(--forja-ink)] hover:bg-amber-hover"
+                  : "forja-card border-line hover:border-amber",
+              ]}
+            >
+              <Icone nome={l.icone} className={i === 0 ? "size-6 shrink-0" : "size-6 shrink-0 text-amber"} />
+              <span>
+                <span class:list={["block font-tactical text-xl font-bold", i === 0 ? "" : "text-text"]}>{l.titulo}</span>
+                <span class:list={["mt-1 block text-sm leading-relaxed", i === 0 ? "opacity-85" : "text-muted"]}>{l.texto}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3 id="planos" class="mt-16 scroll-mt-24 font-tactical text-3xl font-bold text-text">Planos</h3>
+    <p class="mt-2 max-w-2xl text-base text-muted">
+      O jogo inteiro está no Grátis. Os planos pagos aumentam o limite da IA e trazem selo e banner exclusivos.
+    </p>
+
+    <ul class="mt-8 grid gap-5 md:grid-cols-3">
+      {
+        PLANOS.map((p) => (
+          <li
+            class:list={[
+              "forja-card flex flex-col p-6 sm:p-7",
+              p.destaque && "border-amber/60 shadow-[0_0_0_1px_var(--forja-amber),0_20px_60px_-30px_var(--forja-amber)]",
+            ]}
+          >
+            <div class="flex items-center justify-between gap-3">
+              <h4 class="font-tactical text-2xl font-bold text-text">{p.nome}</h4>
+              {!p.disponivel ? (
+                <span class="rounded-full bg-elevated px-2.5 py-1 text-xs font-medium text-muted">Em breve</span>
+              ) : null}
+            </div>
+            <p class="mt-4 flex items-baseline gap-1.5">
+              <span class="font-data text-4xl font-semibold text-text">{p.preco}</span>
+              <span class="text-sm text-muted">/mês</span>
+            </p>
+            <ul class="mt-6 flex-1 space-y-3 text-[15px] text-text">
+              {p.vantagens.map((v) => (
+                <li class="flex gap-2.5">
+                  <Check className="mt-0.5 size-4 shrink-0 text-amber" aria-hidden="true" />
+                  <span>{v}</span>
+                </li>
+              ))}
+            </ul>
+            {p.disponivel ? (
+              <a
+                href={APP_URL}
+                rel="noopener"
+                class={cn(
+                  buttonVariants({ size: "lg" }),
+                  "mt-8 h-11 border-2 border-ink font-tactical text-base font-bold shadow-[3px_3px_0_0_var(--forja-ink)] hover:bg-amber-hover",
+                )}
+              >
+                Criar conta grátis
+              </a>
+            ) : (
+              <span
+                aria-disabled="true"
+                class={cn(buttonVariants({ variant: "secondary", size: "lg" }), "mt-8 h-11 cursor-not-allowed font-tactical text-base text-muted")}
+              >
+                Assinatura abre em breve
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-5 text-sm text-muted">Valores mensais em reais. A cobrança dos planos pagos ainda não está aberta.</p>
+  </div>
+</section>
