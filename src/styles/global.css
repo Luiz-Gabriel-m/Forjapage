@@ -259,6 +259,144 @@ html[data-modo="claro"] {
   }
 }
 
+
+/* ==========================================================================
+   Pré-loader (Preloader.astro + public/tema-inicial.js)
+   ========================================================================== */
+.forja-preloader {
+  display: none;
+}
+html.forja-carregando {
+  overflow: hidden;
+}
+html.forja-carregando .forja-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--forja-amber) 16%, transparent), transparent 55%),
+    var(--forja-base);
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+html.forja-pronto .forja-preloader {
+  opacity: 0;
+  visibility: hidden;
+}
+.forja-preloader__centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  transition: transform 0.5s ease;
+}
+html.forja-pronto .forja-preloader__centro {
+  transform: scale(1.06);
+}
+.forja-preloader__brasa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 9rem;
+  height: 9rem;
+}
+.forja-preloader__anel {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 3px solid color-mix(in srgb, var(--forja-amber) 25%, transparent);
+  border-top-color: var(--forja-amber);
+  animation: forja-gira 1.1s linear infinite;
+}
+.forja-preloader__icone {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 1.1rem;
+  border: 3px solid var(--forja-ink);
+  box-shadow: 5px 5px 0 0 var(--forja-ink), 0 0 40px color-mix(in srgb, var(--forja-amber) 45%, transparent);
+  animation: forja-martela 1.1s ease-in-out infinite;
+}
+.forja-preloader__faisca {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--forja-amber);
+  box-shadow: 0 0 8px var(--forja-amber);
+  opacity: 0;
+  animation: forja-solta 1.1s ease-out infinite;
+}
+.forja-preloader__faisca--1 { --dx: -54px; --dy: -46px; }
+.forja-preloader__faisca--2 { --dx: 58px; --dy: -40px; animation-delay: 0.12s; }
+.forja-preloader__faisca--3 { --dx: -40px; --dy: 30px; animation-delay: 0.24s; }
+.forja-preloader__faisca--4 { --dx: 46px; --dy: 38px; animation-delay: 0.36s; }
+.forja-preloader__marca {
+  margin-top: 0.4rem;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  padding-left: 0.35em;
+  color: var(--forja-text);
+}
+.forja-preloader__barra {
+  width: min(14rem, 60vw);
+  height: 0.75rem;
+  overflow: hidden;
+  border: 2px solid var(--forja-ink);
+  border-radius: 0.3rem;
+  background: var(--forja-surface);
+  box-shadow: 3px 3px 0 0 var(--forja-ink);
+}
+.forja-preloader__barra > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  background: repeating-linear-gradient(-45deg, var(--forja-amber) 0 8px, var(--forja-amber-hover) 8px 16px);
+  animation: forja-enche 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+html.forja-pronto .forja-preloader__barra > span {
+  animation: none;
+  transform: scaleX(1);
+  transition: transform 0.25s ease;
+}
+.forja-preloader__texto {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--forja-muted);
+}
+@keyframes forja-gira {
+  to { transform: rotate(360deg); }
+}
+@keyframes forja-martela {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-4px) rotate(-4deg); }
+  55% { transform: translateY(2px) rotate(2deg); }
+}
+@keyframes forja-solta {
+  0%, 45% { opacity: 0; transform: translate(-50%, -50%); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); }
+}
+@keyframes forja-enche {
+  from { transform: scaleX(0.04); }
+  to { transform: scaleX(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forja-preloader__anel,
+  .forja-preloader__icone,
+  .forja-preloader__faisca {
+    animation: none;
+  }
+  .forja-preloader__barra > span {
+    animation: none;
+    transform: scaleX(0.6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -11,6 +11,7 @@ const {
   title = "FORJA — sua rotina como um jogo de progressão",
   description = "Dieta, treinos, rotina, finanças e metas num só painel, com XP, patentes, combos, mapa 3D das metas e o Boss Satoshi.",
 } = Astro.props;
+import Preloader from "@/components/landing/Preloader.astro";
 ---
 
 <!doctype html>
@@ -34,6 +35,7 @@ const {
     <meta name="generator" content={Astro.generator} />
   </head>
   <body class="min-h-svh overflow-x-clip">
+    <Preloader />
     <slot />
   </body>
 </html>

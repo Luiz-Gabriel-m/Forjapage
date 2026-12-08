@@ -126,6 +126,8 @@ for (const c of CENARIOS) {
     };
   })()`);
   const linha = { cenario: c.nome, ...info, fps: [], capturas: [], quadroErrado: [] };
+  // o pré-loader tem de ter saído sozinho (load + mínimo; limite de segurança de 6 s)
+  linha.preloaderPreso = await avaliar(`document.documentElement.classList.contains('forja-carregando')`);
 
   // pontos em "segmentos" (quadros + fechamento): abertura, meio de cada quadro e o fechamento
   const segmentos = info.quadros + 1;
@@ -166,7 +168,7 @@ for (const c of CENARIOS) {
   linha.rolagemLateral = await avaliar(`document.documentElement.scrollWidth > innerWidth`);
   linha.ctas = await avaliar(`[...document.querySelectorAll('a[href="${APP_URL}"]')].length`);
   linha.fpsMinimo = Math.min(...linha.fps);
-  if (linha.rolagemLateral || linha.ctas < 3 || linha.quadroErrado.length) falhas++;
+  if (linha.rolagemLateral || linha.ctas < 3 || linha.quadroErrado.length || linha.preloaderPreso) falhas++;
   relatorio.push(linha);
 }
 

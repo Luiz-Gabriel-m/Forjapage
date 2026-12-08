@@ -89,6 +89,16 @@ test("número real do WhatsApp do .env do FORJA não aparece (se o .env estiver 
   }
 });
 
+test("pré-loader: no HTML, escondido por padrão e ligado só pelo script externo", () => {
+  assert.match(html, /id="forja-preloader"[^>]*aria-hidden="true"/);
+  const css = todos.filter(([p]) => p.endsWith(".css")).map(([, c]) => c).join("\n");
+  // sem JavaScript a classe nunca entra, então o pré-loader nunca cobre a página
+  assert.match(css, /\.forja-preloader\s*\{\s*display:\s*none/);
+  const script = readFileSync(join(DIST, "tema-inicial.js"), "utf8");
+  assert.match(script, /classList\.add\("forja-carregando"\)/);
+  assert.match(script, /LIMITE_MS/, "precisa de um limite de segurança para sair mesmo sem o load");
+});
+
 test("scripts: só arquivo externo ou inline com hash no CSP", () => {
   const csp = html.match(/<meta http-equiv="content-security-policy" content="([^"]+)"/)?.[1];
   assert.ok(csp, "CSP ausente");
