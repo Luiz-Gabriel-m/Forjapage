@@ -383,18 +383,25 @@ html[data-modo="claro"] {
   padding: 1.4rem 2rem;
   text-align: center;
 }
-.forja-fala::after {
+.forja-fala::after,
+.forja-fala::before {
+  /* rabicho: triângulo de tinta + triângulo de papel por cima (como em .forja-balao) */
   content: "";
   position: absolute;
-  bottom: -22px;
   right: 22%;
-  width: 34px;
-  height: 26px;
-  background: #fffdf8;
-  border-right: 3px solid var(--forja-ink);
-  border-bottom: 3px solid var(--forja-ink);
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-  transform: skewX(-25deg);
+  border-style: solid;
+  border-color: var(--forja-ink) transparent transparent transparent;
+}
+.forja-fala::after {
+  bottom: -26px;
+  border-width: 26px 6px 0 22px;
+}
+.forja-fala::before {
+  bottom: -19px;
+  right: calc(22% + 4px);
+  border-width: 20px 4px 0 16px;
+  border-color: #fffdf8 transparent transparent transparent;
+  z-index: 1;
 }
 
 /* linhas de foco em tinta (dentro do papel) */
@@ -412,6 +419,9 @@ html[data-modo="claro"] {
     .forja-folha {
       view-timeline: --forja-folha block;
       animation: forja-vira-entra linear both;
+    }
+    /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
+    html .forja-folha {
       animation-timeline: --forja-folha;
       animation-range: entry 0% entry 70%;
     }
@@ -424,11 +434,98 @@ html[data-modo="claro"] {
       background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 35%, transparent 80%, rgba(0, 0, 0, 0.18));
       opacity: 0;
       animation: forja-vira-sombra linear both;
+    }
+    /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
+    html .forja-folha::after {
       animation-timeline: --forja-folha;
       animation-range: entry 0% entry 70%;
     }
   }
 }
+/* Capas dos capítulos no estilo Inkwell (MangaPagina): tudo guiado pela rolagem.
+   Sem suporte a animation-timeline ou com movimento reduzido, fica o estado final (parado). */
+.forja-capa__closeup {
+  rotate: 2deg;
+}
+.forja-capa__closeup--esquerda {
+  rotate: -2deg;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .forja-capa {
+      view-timeline: --forja-capa block;
+      animation: forja-capa-abre linear both;
+    }
+    /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
+    html .forja-capa {
+      animation-timeline: --forja-capa;
+      animation-range: entry 10% entry 75%;
+    }
+    /* a câmera se afasta da ilustração enquanto a capa atravessa a tela */
+    .forja-capa__camera {
+      animation: forja-capa-recua linear both;
+    }
+    /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
+    html .forja-capa__camera {
+      animation-timeline: --forja-capa;
+      animation-range: entry 10% exit 70%;
+    }
+    .forja-capa__closeup {
+      animation: forja-closeup-entra linear both;
+    }
+    /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
+    html .forja-capa__closeup {
+      animation-timeline: --forja-capa;
+      animation-range: entry 70% cover 45%;
+    }
+    .forja-capa__closeup--esquerda {
+      animation-name: forja-closeup-entra-esquerda;
+    }
+    .forja-capa__texto {
+      display: inline-block;
+      animation: forja-digita steps(32, end) both;
+    }
+    /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
+    html .forja-capa__texto {
+      animation-timeline: --forja-capa;
+      animation-range: entry 80% cover 50%;
+    }
+    /* chamada final: um disco âmbar inunda a última página */
+    .forja-disco-final {
+      animation: forja-inunda linear both;
+    }
+    /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
+    html .forja-disco-final {
+      animation-timeline: --forja-folha;
+      animation-range: entry 55% cover 45%;
+    }
+  }
+}
+@keyframes forja-capa-abre {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes forja-capa-recua {
+  from { scale: 1.5; }
+  to { scale: 1; }
+}
+@keyframes forja-closeup-entra {
+  from { translate: 170% 0; rotate: 12deg; }
+  to { translate: 0 0; rotate: 2deg; }
+}
+@keyframes forja-closeup-entra-esquerda {
+  from { translate: -170% 0; rotate: -12deg; }
+  to { translate: 0 0; rotate: -2deg; }
+}
+@keyframes forja-digita {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes forja-inunda {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(75% at 50% 50%); }
+}
+
 /* onomatopeia dos quadrinhos estoura quando o quadro entra */
 @media (prefers-reduced-motion: no-preference) {
   [data-estado="ativo"] .forja-sfx-pop {

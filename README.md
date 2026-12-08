@@ -62,7 +62,15 @@ A página inteira é um volume de mangá shonen:
 - **Virada de página:** cada seção entra girando na lombada conforme a rolagem. É só CSS (`animation-timeline`), sem JavaScript nem `style` inline. Em navegador sem suporte ou com movimento reduzido, a página aparece parada.
 - **Fontes:** títulos e onomatopeias em Bangers (licença OFL), servida localmente.
 - **Componentes:** `src/components/landing/MangaPagina.astro` (molde da página) e as classes `.forja-papel`, `.forja-folha`, `.forja-sfx` e `.forja-fala` em `global.css`.
-- **Ilustrações:** prompts prontos em [`docs/PROMPTS-IMAGENS.md`](docs/PROMPTS-IMAGENS.md).
+- **Ilustrações:** os 3 frames em mangá (originais em `docs/frames/`, versões otimizadas em `public/quadros/`). Prompts em [`docs/PROMPTS-IMAGENS.md`](docs/PROMPTS-IMAGENS.md); `npm run imagens` gera novas com a API do Gemini, se a chave tiver cota.
+- **Animação no estilo Inkwell** (ideias do `inkwell-scroll-comic.tsx`, com a identidade do FORJA):
+  - **Câmera nos quadrinhos:** a câmera vive dentro de cada quadro (`camera` em `src/data/forja.ts`, com ponto mirado e zoom em frações da imagem) e se afasta ou aproxima conforme a rolagem, amortecida em `requestAnimationFrame`.
+  - **Close-ups e trocas de quadro:** detalhes da mesma ilustração entram pela lateral. O quadro 2 nasce como close-up do rosto e cresce enquanto o 1 se inclina e sai, e o 3 sobe por baixo.
+  - **Fechamento:** a câmera mergulha na moeda do Boss, que vira um disco âmbar e inunda a tela antes do convite final.
+  - **Capas dos capítulos 2 a 6:** recortes dos frames que abrem como página, com a câmera recuando, um close-up entrando e a narração se digitando, tudo em CSS ligado à rolagem. A chamada final abre com o mesmo disco âmbar.
+  - **CSP:** os estilos da câmera são escritos pelo JavaScript no cliente (CSSOM), que a CSP aceita.
+  - **Minificador:** `animation-timeline` fica numa regra separada (`html .x`), porque o lightningcss funde a propriedade no atalho `animation` e o Chrome descarta a declaração inteira.
+- **Compartilhamento:** `public/og-forja.jpg` (1200×630) com endereço absoluto em `og:image` e cartão grande no X/Twitter.
 
 ## Stack
 - **Astro 7** (site estático) + **React 19** só onde há interação: quadrinhos e botão de tema (`client:load`). As outras seções são HTML puro.

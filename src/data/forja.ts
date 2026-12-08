@@ -42,6 +42,24 @@ export interface ComicPanel {
   imagemCelular?: string;
   /** Recorte no celular, onde o quadro é alto e estreito (classe object-position do Tailwind). */
   imagemFoco?: string;
+  /** Largura ÷ altura da ilustração (padrão 1,6 = 16:10). */
+  imagemProporcao?: number;
+  /**
+   * Câmera dentro do quadro (estilo Inkwell): de onde parte e onde termina, em frações da imagem
+   * (x, y = ponto mirado; z = zoom). `mergulho`: no último quadro, a câmera mergulha nesse ponto
+   * e um disco âmbar inunda a tela e vira o fechamento.
+   */
+  camera?: { de: PontoDeCamera; para: PontoDeCamera; mergulho?: { x: number; y: number } };
+  /** Como o quadro entra: abre como página, nasce de um close-up lateral ou sobe de baixo. */
+  entrada?: "pagina" | "closeup" | "sobe";
+  /** Close-up (detalhe da mesma ilustração) que desliza pela lateral durante a leitura. */
+  closeup?: { x: number; y: number; z: number; lado: "esquerda" | "direita"; em: [number, number] };
+}
+
+export interface PontoDeCamera {
+  x: number;
+  y: number;
+  z: number;
 }
 
 /** Os 3 quadros da história (base das 3 imagens conceituais). */
@@ -58,6 +76,10 @@ export const PAINEIS: ComicPanel[] = [
     imagem: "/quadros/quadro-1-caos-1440.webp",
     imagemCelular: "/quadros/quadro-1-caos-960.webp",
     imagemFoco: "object-[32%_50%]",
+    entrada: "pagina",
+    // começa no despertador e se afasta até mostrar o quarto
+    camera: { de: { x: 0.23, y: 0.62, z: 1.55 }, para: { x: 0.45, y: 0.5, z: 1.03 } },
+    closeup: { x: 0.44, y: 0.26, z: 2.6, lado: "direita", em: [0.3, 0.48] },
     hud: { xp: 0, patente: "Sem patente", cor: "#5b6172", ofensiva: 0, combo: 0 },
   },
   {
@@ -72,6 +94,9 @@ export const PAINEIS: ComicPanel[] = [
     imagem: "/quadros/quadro-2-ativacao-1440.webp",
     imagemCelular: "/quadros/quadro-2-ativacao-960.webp",
     imagemFoco: "object-[50%_50%]",
+    entrada: "closeup",
+    // nasce como close-up do rosto e cresce até o quadro inteiro
+    camera: { de: { x: 0.5, y: 0.22, z: 2.0 }, para: { x: 0.5, y: 0.45, z: 1.02 } },
     hud: { xp: 640, patente: "Bronze II", cor: "#CD7F32", ofensiva: 7, combo: 2 },
   },
   {
@@ -86,6 +111,10 @@ export const PAINEIS: ComicPanel[] = [
     imagem: "/quadros/quadro-3-ascensao-1440.webp",
     imagemCelular: "/quadros/quadro-3-ascensao-960.webp",
     imagemFoco: "object-[40%_50%]",
+    entrada: "sobe",
+    // mergulha na moeda do Boss, que vira o disco âmbar do fechamento
+    camera: { de: { x: 0.4, y: 0.5, z: 1.02 }, para: { x: 0.42, y: 0.45, z: 1.1 }, mergulho: { x: 0.7, y: 0.2 } },
+    closeup: { x: 0.26, y: 0.36, z: 2.8, lado: "direita", em: [0.2, 0.38] },
     hud: { xp: 35000, patente: "Lenda da Forja", cor: "#F97316", ofensiva: 120, combo: 2 },
   },
 ];

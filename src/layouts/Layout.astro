@@ -12,6 +12,11 @@ const {
   description = "Dieta, treinos, rotina, finanças e metas num só painel, com XP, patentes, combos, mapa 3D das metas e o Boss Satoshi.",
 } = Astro.props;
 import Preloader from "@/components/landing/Preloader.astro";
+
+// redes sociais exigem endereço absoluto na imagem de compartilhamento
+const site = Astro.site ?? new URL("https://forjapage.vercel.app");
+const urlCanonica = new URL(Astro.url.pathname, site).href;
+const imagemOg = new URL("/og-forja.jpg", site).href;
 ---
 
 <!doctype html>
@@ -29,8 +34,18 @@ import Preloader from "@/components/landing/Preloader.astro";
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="/forja-512.png" />
+    <link rel="canonical" href={urlCanonica} />
+    <meta property="og:url" content={urlCanonica} />
+    <meta property="og:site_name" content="FORJA" />
+    <meta property="og:image" content={imagemOg} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FORJA: sua vida real vira um jogo. Ilustração em mangá do jogador vestindo a armadura digital." />
     <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imagemOg} />
     <link rel="preconnect" href={APP_URL} />
     <meta name="generator" content={Astro.generator} />
   </head>

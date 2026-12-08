@@ -6,6 +6,7 @@ import { join } from "node:path";
 
 const DIST = "dist";
 const APP_URL = "https://3-131-118-23.sslip.io";
+const SITE_URL = "https://forjapage.vercel.app"; // a própria landing (canonical, og:url)
 const html = readFileSync(join(DIST, "index.html"), "utf8");
 
 function arquivosTexto(dir) {
@@ -43,7 +44,7 @@ test("CTAs apontam para o app; nenhum link externo além dele", () => {
   assert.ok((html.match(new RegExp(`href="${APP_URL}"`, "g")) ?? []).length >= 3);
   const externos = [...html.matchAll(/(?:href|src)="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
   assert.ok(externos.length > 0);
-  for (const u of externos) assert.ok(u.startsWith(APP_URL), `link externo inesperado: ${u}`);
+  for (const u of externos) assert.ok(u.startsWith(APP_URL) || u.startsWith(SITE_URL), `link externo inesperado: ${u}`);
 });
 
 test("assets locais citados existem em dist/", () => {
@@ -87,6 +88,12 @@ test("número real do WhatsApp do .env do FORJA não aparece (se o .env estiver 
     const re = new RegExp(n.slice(-8).split("").join("[\\s.-]?"));
     for (const [p, txt] of todos) assert.ok(!re.test(txt), `número do .env encontrado em ${p}`);
   }
+});
+
+test("compartilhamento: imagem 1200×630 com endereço absoluto e o arquivo existe", () => {
+  assert.match(html, new RegExp(`property="og:image" content="${SITE_URL}/og-forja\\.jpg"`));
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.ok(existsSync(join(DIST, "og-forja.jpg")));
 });
 
 test("pré-loader: no HTML, escondido por padrão e ligado só pelo script externo", () => {

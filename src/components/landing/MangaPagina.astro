@@ -1,16 +1,29 @@
 ---
 /* Uma seção da landing como página de mangá: folha de papel sobre a mesa, tarja do capítulo,
-   número da página e uma onomatopeia. Entra "virando a página" com a rolagem (CSS, global.css). */
+   número da página e uma onomatopeia. Entra "virando a página" com a rolagem (CSS, global.css).
+   Com `capa`: um quadro ilustrado no estilo Inkwell (abre como página, a câmera se afasta da
+   ilustração, um close-up entra pela lateral e a narração se digita), tudo guiado pela rolagem. */
+interface Capa {
+  /** ilustração (1440 px) e versão do celular (960 px) */
+  src: string;
+  srcCelular: string;
+  /** ponto mirado pela câmera: classes object-position e transform-origin do Tailwind */
+  foco: string;
+  closeup: { src: string; foco: string; lado?: "esquerda" | "direita" };
+  narracao: string;
+}
 interface Props {
   id: string;
   labelledby: string;
   capitulo: number;
   titulo: string;
   sfx: string;
+  capa?: Capa;
   class?: string;
 }
-const { id, labelledby, capitulo, titulo, sfx, class: classe } = Astro.props;
+const { id, labelledby, capitulo, titulo, sfx, capa, class: classe } = Astro.props;
 const n = String(capitulo).padStart(2, "0");
+const ladoEsquerdo = capa?.closeup.lado === "esquerda";
 ---
 
 <section id={id} aria-labelledby={labelledby} class="forja-pagina scroll-mt-16 px-2.5 py-6 sm:px-6 sm:py-12">
@@ -19,7 +32,28 @@ const n = String(capitulo).padStart(2, "0");
       <span class="forja-capitulo">Cap. {n} · {titulo}</span>
       <span class="forja-pagina-numero hidden text-sm sm:inline">FORJA · p. {n}</span>
     </div>
-    <span class="forja-sfx absolute right-3 top-12 text-5xl sm:right-10 sm:top-16 sm:text-8xl" aria-hidden="true">{sfx}</span>
+    {
+      capa ? (
+        <figure class="forja-capa relative z-10 mt-4 h-48 overflow-hidden border-[3px] border-ink bg-ink sm:mt-6 sm:h-72" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 639px)" srcset={capa.srcCelular} />
+            <img src={capa.src} alt="" loading="lazy" decoding="async" class:list={["forja-capa__camera h-full w-full object-cover", capa.foco]} />
+          </picture>
+          <div
+            class:list={[
+              "forja-capa__closeup absolute top-3 aspect-[4/5] w-24 overflow-hidden border-[3px] border-ink bg-surface shadow-[5px_5px_0_0_rgba(0,0,0,.4)] sm:top-5 sm:w-40",
+              ladoEsquerdo ? "forja-capa__closeup--esquerda left-3 sm:left-6" : "right-3 sm:right-6",
+            ]}
+          >
+            <img src={capa.closeup.src} alt="" loading="lazy" decoding="async" class:list={["h-full w-full object-cover", capa.closeup.foco]} />
+          </div>
+          <figcaption class="forja-capa__narracao forja-caption absolute bottom-3 left-3 max-w-[78%] rounded-sm px-3 py-2 font-data text-xs font-semibold sm:bottom-5 sm:left-5 sm:text-sm">
+            <span class="forja-capa__texto">{capa.narracao}</span>
+          </figcaption>
+        </figure>
+      ) : null
+    }
+    <span class="forja-sfx absolute right-3 top-12 z-20 text-5xl sm:right-10 sm:top-16 sm:text-8xl" aria-hidden="true">{sfx}</span>
     <div class="relative z-10 mt-6 sm:mt-10">
       <slot />
     </div>

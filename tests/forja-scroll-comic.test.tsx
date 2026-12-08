@@ -5,7 +5,9 @@ import {
   ForjaScrollComic,
   caracteresVisiveis,
   clamp,
+  enquadrar,
   escalaDoZoom,
+  poseDoQuadro,
   etapaDaRolagem,
   hudInterpolado,
 } from "@/components/ui/forja-scroll-comic";
@@ -43,6 +45,38 @@ describe("funções da rolagem", () => {
     expect(escalaDoZoom(0)).toBe(1);
     expect(escalaDoZoom(0.5)).toBeCloseTo(1.04);
     expect(escalaDoZoom(2)).toBeCloseTo(1.08);
+  });
+
+  it("câmera cobre o quadro e mira o ponto pedido sem mostrar borda", () => {
+    // quadro 16:10 com imagem 16:10 no zoom 1: encaixe exato
+    expect(enquadrar(1.6, 800, 500, 1, 0.5, 0.5)).toEqual({ x: 0, y: 0, w: 800, h: 500 });
+    // zoom 2 mirando o centro: imagem dobra e o centro continua no centro
+    const z2 = enquadrar(1.6, 800, 500, 2, 0.5, 0.5);
+    expect(z2.w).toBe(1600);
+    expect(z2.x + 0.5 * z2.w).toBeCloseTo(400);
+    // mirar o canto não deixa sobrar fundo: a imagem encosta na borda
+    const canto = enquadrar(1.6, 800, 500, 2, 0, 0);
+    expect(canto.x).toBe(0);
+    expect(canto.y).toBe(0);
+    // celular (quadro alto): cobre a altura e corta dos lados
+    const alto = enquadrar(1.6, 360, 640, 1, 0.5, 0.5);
+    expect(alto.h).toBe(640);
+    expect(alto.w).toBeGreaterThan(360);
+  });
+
+  it("poses: um quadro entra enquanto o anterior sai; o último inunda a tela", () => {
+    const n = 3;
+    // começo: 1º quadro inteiro, 2º ainda fora
+    expect(poseDoQuadro(0, n, 0).saida).toBe(0);
+    expect(poseDoQuadro(1, n, 0).entrada).toBe(0);
+    // fim do 1º segmento: o 1º saindo e o 2º já crescendo
+    const p = 0.95 / (n + 1);
+    expect(poseDoQuadro(0, n, p).saida).toBeGreaterThan(0);
+    expect(poseDoQuadro(1, n, p).entrada).toBeGreaterThan(0.5);
+    // o último não sai: mergulha e o disco inunda no fechamento
+    expect(poseDoQuadro(2, n, 1).saida).toBe(0);
+    expect(poseDoQuadro(2, n, 1).inundacao).toBe(1);
+    expect(poseDoQuadro(2, n, 2.5 / (n + 1)).inundacao).toBe(0);
   });
 
   it("HUD sobe do quadro anterior para o atual", () => {

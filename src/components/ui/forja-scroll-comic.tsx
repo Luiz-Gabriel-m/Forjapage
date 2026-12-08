@@ -63,12 +63,55 @@ export function hudInterpolado(anterior: Hud | undefined, atual: Hud, t: number)
 const formatoXp = new Intl.NumberFormat("pt-BR");
 
 /** Rolagem por quadro (em svh). Com poucos quadros, cada um fica mais tempo na tela. */
-export const ALTURA_SEGMENTO_SVH = 130;
+export const ALTURA_SEGMENTO_SVH = 150;
 
 /** Zoom do quadro ativo: aproxima de 1 até 1,08 enquanto se lê (efeito "câmera entrando"). */
 export function escalaDoZoom(local: number) {
   return 1 + clamp(local) * 0.08;
 }
+
+/* --- Câmera e linha do tempo (mesma ideia do Inkwell Scroll Comic) --- */
+
+/** Fator de suavização independente da taxa de quadros (constante de tempo tau, em s). */
+export const amortecer = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
+/** 0 antes de a, 1 depois de b, linear entre os dois. */
+export const trecho = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+export const suave = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const desacelera = (t: number) => 1 - Math.pow(1 - t, 3);
+export const mistura = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/**
+ * Câmera: caixa (em px do quadro) de uma imagem de proporção `proporcao` que cobre o quadro (fw × fh)
+ * no zoom z, com o ponto (fx, fy) da imagem o mais perto possível do alvo (ax, ay, frações do quadro)
+ * que as bordas deixam. A imagem é posta nesse tamanho, nunca ampliada com transform (fica nítida).
+ */
+export function enquadrar(proporcao: number, fw: number, fh: number, z: number, fx: number, fy: number, ax = 0.5, ay = 0.5) {
+  const s = Math.max(fw / proporcao, fh) * z;
+  const w = proporcao * s;
+  const h = s;
+  return { x: clamp(fw * ax - fx * w, fw - w, 0), y: clamp(fh * ay - fy * h, fh - h, 0), w, h };
+}
+
+/**
+ * Pose do quadro i (de n) no progresso da seção. t = posição em "segmentos": 0–1 é a leitura do quadro.
+ * As entradas acontecem no fim do segmento anterior e terminam antes da saída do anterior acabar.
+ */
+export function poseDoQuadro(i: number, n: number, progresso: number) {
+  const t = clamp(progresso) * (n + 1) - i;
+  const ultimo = i === n - 1;
+  return {
+    t,
+    previa: desacelera(trecho(t, -0.55, -0.4)), // close-up chegando pela lateral
+    entrada: suave(trecho(t, -0.22, 0)),
+    saida: ultimo ? 0 : suave(trecho(t, 0.8, 1.02)),
+    leitura: clamp(t),
+    mergulho: ultimo ? trecho(t, 0.55, 1.3) : 0,
+    inundacao: ultimo ? suave(trecho(t, 1.0, 1.32)) : 0,
+  };
+}
+
+/** Caixa do close-up que vira o quadro inteiro (entrada "closeup"), em % do quadro: topo, direita, base, esquerda. */
+export const CAIXA_CLOSEUP = { desktop: [26, 5, 22, 70], celular: [6, 5, 52, 45] } as const;
 
 /* ==========================================================================
    Hooks
@@ -96,36 +139,6 @@ function useMontado() {
     () => true,
     () => false,
   );
-}
-
-function useProgressoDaSecao(ref: React.RefObject<HTMLElement | null>, ativo: boolean) {
-  const [progresso, setProgresso] = React.useState(0);
-  React.useEffect(() => {
-    if (!ativo) return;
-    let quadro = 0;
-    const medir = () => {
-      quadro = 0;
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const percurso = r.height - window.innerHeight;
-      const p = percurso > 0 ? clamp(-r.top / percurso) : 0;
-      // arredonda para 0,2% e evita render a cada pixel
-      setProgresso((prev) => (Math.abs(prev - p) < 0.002 ? prev : p));
-    };
-    const agendar = () => {
-      if (!quadro) quadro = requestAnimationFrame(medir);
-    };
-    medir();
-    window.addEventListener("scroll", agendar, { passive: true });
-    window.addEventListener("resize", agendar);
-    return () => {
-      cancelAnimationFrame(quadro);
-      window.removeEventListener("scroll", agendar);
-      window.removeEventListener("resize", agendar);
-    };
-  }, [ref, ativo]);
-  return progresso;
 }
 
 /* ==========================================================================
@@ -433,41 +446,38 @@ function Fechamento({
   ativo: boolean;
   estatico?: boolean;
 }) {
+  // Na rolagem, o fundo âmbar é o disco que inunda a tela (ForjaScrollComic); no estático, é um bloco âmbar.
   return (
     <div
       inert={!ativo}
       data-testid="comic-fechamento"
       className={cn(
-        "flex flex-col items-center justify-center text-center",
+        "flex flex-col items-center justify-center overflow-hidden text-center text-[#0d0d0d]",
         estatico
-          ? "relative py-24"
+          ? "relative bg-[#f59e0b] py-24"
           : cn(
-              "absolute inset-0 z-20 transition-[opacity,transform,visibility] duration-700",
-              ativo ? "visible opacity-100" : "pointer-events-none invisible translate-y-6 opacity-0",
+              "absolute inset-0 z-40 transition-[opacity,transform,visibility] duration-700",
+              ativo ? "visible translate-y-0 opacity-100 delay-200" : "pointer-events-none invisible translate-y-6 opacity-0",
             ),
       )}
     >
-      <div className="forja-speedlines absolute inset-0 opacity-60" aria-hidden />
-      <div
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,var(--forja-amber-soft),transparent_65%)]"
-        aria-hidden
-      />
+      {estatico ? <div className="forja-speedlines-tinta absolute inset-0 opacity-15" aria-hidden /> : null}
       <div className="relative mx-auto max-w-2xl px-6">
-        <img src="/forja-icone.svg" alt="" width={72} height={72} className="mx-auto mb-6 size-16 rounded-2xl border-[3px] border-ink shadow-[5px_5px_0_0_var(--forja-ink)] sm:size-18" />
-        <h2 className="forja-manga text-balance text-6xl leading-[0.9] text-text sm:text-7xl lg:text-8xl">{closing.titulo}</h2>
-        <p className="mx-auto mt-5 max-w-lg text-base text-muted sm:text-lg">{closing.texto}</p>
+        <img src="/forja-icone.svg" alt="" width={72} height={72} className="mx-auto mb-6 size-16 rounded-2xl border-[3px] border-[#0d0d0d] shadow-[5px_5px_0_0_#0d0d0d] sm:size-18" />
+        <h2 className="forja-manga text-balance text-6xl leading-[0.9] sm:text-7xl lg:text-8xl">{closing.titulo}</h2>
+        <p className="mx-auto mt-5 max-w-lg text-base font-medium text-[#0d0d0d]/80 sm:text-lg">{closing.texto}</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button
             asChild
             size="lg"
-            className="h-12 border-2 border-ink px-7 font-tactical text-lg font-bold shadow-[4px_4px_0_0_var(--forja-ink)] hover:bg-amber-hover"
+            className="forja-manga h-13 rounded-sm border-[3px] border-[#0d0d0d] bg-[#0d0d0d] px-7 text-2xl tracking-wide text-[#f59e0b] shadow-[4px_4px_0_0_rgba(0,0,0,.35)] hover:bg-[#1f1f1f]"
           >
             <a href={closing.ctaHref} rel="noopener">
               <Flame className="size-5" />
               {closing.ctaLabel}
             </a>
           </Button>
-          <Button asChild variant="ghost" size="lg" className="h-12 font-tactical text-lg text-muted hover:text-text">
+          <Button asChild variant="ghost" size="lg" className="h-12 font-tactical text-lg font-bold text-[#0d0d0d] hover:bg-black/10 hover:text-[#0d0d0d]">
             <a href={closing.secundarioHref}>
               {closing.secundarioLabel}
               <ChevronDown className="size-5" />
@@ -531,7 +541,14 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
   const reduzido = useMovimentoReduzido();
   const montado = useMontado();
   const secaoRef = React.useRef<HTMLElement>(null);
-  const progresso = useProgressoDaSecao(secaoRef, !reduzido);
+  const telaRef = React.useRef<HTMLDivElement>(null);
+  const palcoRef = React.useRef<HTMLDivElement>(null);
+  const discoRef = React.useRef<HTMLDivElement>(null);
+  const quadrosRef = React.useRef<(HTMLElement | null)[]>([]);
+  const imagensRef = React.useRef<(HTMLImageElement | null)[]>([]);
+  const closeupsRef = React.useRef<(HTMLDivElement | null)[]>([]);
+  const [progresso, setProgresso] = React.useState(0);
+
   const { index, local } = etapaDaRolagem(progresso, panels.length);
   const noFechamento = index >= panels.length;
   const painelAtual = panels[Math.min(index, panels.length - 1)];
@@ -542,6 +559,165 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
   // no 1º quadro a digitação espera a abertura sair
   const visiveis = index === 0 ? caracteresVisiveis(painelAtual.caption, local, 0.15, 0.7) : caracteresVisiveis(painelAtual.caption, local);
   const digitando = visiveis < painelAtual.caption.length;
+
+  /*
+   * Câmera (requestAnimationFrame): a rolagem é amortecida e cada quadro recebe a pose do momento,
+   * escrita direto no estilo (CSSOM, aceito pelo CSP com hash). O React só re-renderiza quando o
+   * progresso muda o bastante (legenda digitada, HUD, quadro ativo).
+   */
+  React.useEffect(() => {
+    if (reduzido) return;
+    const n = panels.length;
+    const medidas = { w: 0, h: 0, ox: 0, oy: 0, tw: 0, th: 0 };
+
+    const medir = () => {
+      const palco = palcoRef.current;
+      const tela = telaRef.current;
+      if (!palco || !tela) return;
+      const rp = palco.getBoundingClientRect();
+      const rt = tela.getBoundingClientRect();
+      Object.assign(medidas, { w: palco.clientWidth, h: palco.clientHeight, ox: rp.left - rt.left, oy: rp.top - rt.top, tw: rt.width, th: rt.height });
+      // close-ups: enquadrados uma vez por tamanho
+      panels.forEach((painel, i) => {
+        const caixa = closeupsRef.current[i];
+        const img = caixa?.querySelector("img");
+        if (!caixa || !img || !painel.closeup) return;
+        const c = enquadrar(painel.imagemProporcao ?? 1.6, caixa.clientWidth, caixa.clientHeight, painel.closeup.z, painel.closeup.x, painel.closeup.y);
+        Object.assign(img.style, { width: `${c.w}px`, height: `${c.h}px`, transform: `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0)` });
+      });
+    };
+
+    const aplicar = (p: number, segundos: number) => {
+      const { w: W, h: H } = medidas;
+      const celular = W < 640;
+      const alvoDisco: { moeda: { x: number; y: number; r: number } | null } = { moeda: null };
+
+      panels.forEach((painel, i) => {
+        const art = quadrosRef.current[i];
+        if (!art) return;
+        const pose = poseDoQuadro(i, n, p);
+        const entrada = painel.entrada ?? (i === 0 ? "pagina" : "sobe");
+        let visivel = pose.saida < 1 && pose.inundacao < 1;
+        let transform = "";
+        let clip = "";
+        let alvo = { x: 0.5, y: 0.5 };
+
+        if (entrada === "pagina") {
+          // abre como uma página na chegada (por tempo, não por rolagem)
+          const abre = desacelera(trecho(segundos, 0.05, 0.8));
+          if (abre < 1) clip = `inset(0 0 ${((1 - abre) * 100).toFixed(2)}% 0)`;
+        } else if (entrada === "closeup") {
+          visivel &&= pose.t > -0.55;
+          const caixa = celular ? CAIXA_CLOSEUP.celular : CAIXA_CLOSEUP.desktop;
+          const k = pose.entrada;
+          clip = `inset(${caixa.map((v) => `${(v * (1 - k)).toFixed(2)}%`).join(" ")})`;
+          transform = `translate3d(${((1 - pose.previa) * 60).toFixed(1)}%,0,0) rotate(${((1 - k) * 3).toFixed(2)}deg)`;
+          // enquanto é close-up, a câmera mira o centro da caixa
+          const [t, r, b, l] = caixa;
+          alvo = { x: mistura((l + 100 - r) / 200, 0.5, k), y: mistura((t + 100 - b) / 200, 0.5, k) };
+        } else {
+          visivel &&= pose.t > -0.22;
+          const k = pose.entrada;
+          if (k < 1) transform = `translate3d(0,${((1 - k) * 105).toFixed(1)}%,0) rotateX(${((1 - k) * -18).toFixed(2)}deg)`;
+        }
+        // saída: o quadro inclina e sobe enquanto o próximo entra
+        if (pose.saida > 0) transform += ` translate3d(0,${(-pose.saida * 112).toFixed(1)}%,0) rotateX(${(pose.saida * 32).toFixed(2)}deg)`;
+
+        art.style.visibility = visivel ? "visible" : "hidden";
+        art.style.transform = transform;
+        art.style.clipPath = clip;
+        if (!visivel || !W) return;
+
+        const cam = painel.camera;
+        const img = imagensRef.current[i];
+        if (cam && img) {
+          // close-up que cresce: a câmera abre junto com a caixa; nos outros, ao longo da leitura
+          const k = entrada === "closeup" ? pose.entrada : suave(pose.leitura);
+          let z = mistura(cam.de.z, cam.para.z, k) + (entrada === "closeup" ? 0.05 * pose.leitura : 0);
+          let fx = mistura(cam.de.x, cam.para.x, k);
+          let fy = mistura(cam.de.y, cam.para.y, k);
+          if (cam.mergulho && pose.mergulho > 0) {
+            // mergulho que acelera: lê como a câmera caindo dentro da moeda
+            const m = pose.mergulho;
+            z += 1.8 * m * m;
+            fx = mistura(fx, cam.mergulho.x, suave(m));
+            fy = mistura(fy, cam.mergulho.y, suave(m));
+          }
+          const c = enquadrar(painel.imagemProporcao ?? 1.6, W, H, z, fx, fy, alvo.x, alvo.y);
+          img.style.width = `${c.w}px`;
+          img.style.height = `${c.h}px`;
+          img.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0)`;
+          const borrao = cam.mergulho ? trecho(pose.mergulho, 0.35, 1) * 8 : 0;
+          img.style.filter = borrao > 0.05 ? `blur(${borrao.toFixed(2)}px)` : "";
+          if (cam.mergulho) alvoDisco.moeda = { x: c.x + cam.mergulho.x * c.w, y: c.y + cam.mergulho.y * c.h, r: 0.07 * c.h };
+        }
+
+        const caixa = closeupsRef.current[i];
+        if (caixa && painel.closeup) {
+          const k = desacelera(trecho(pose.leitura, painel.closeup.em[0], painel.closeup.em[1]));
+          const lado = painel.closeup.lado === "esquerda" ? -1 : 1;
+          caixa.style.visibility = k > 0 ? "visible" : "hidden";
+          caixa.style.transform = `translate3d(${(lado * (1 - k) * 150).toFixed(1)}%,0,0) rotate(${(lado * ((1 - k) * 10 + 2)).toFixed(2)}deg)`;
+        }
+      });
+
+      // a moeda do Boss vira um disco âmbar que inunda a tela e é o fundo do fechamento
+      const disco = discoRef.current;
+      const final = poseDoQuadro(n - 1, n, p);
+      const moeda = alvoDisco.moeda;
+      if (disco) {
+        if (final.inundacao > 0 && moeda) {
+          const cx = medidas.ox + moeda.x;
+          const cy = medidas.oy + moeda.y;
+          const longe = Math.max(Math.hypot(cx, cy), Math.hypot(medidas.tw - cx, cy), Math.hypot(cx, medidas.th - cy), Math.hypot(medidas.tw - cx, medidas.th - cy)) + 4;
+          const r = mistura(moeda.r, longe, final.inundacao);
+          disco.style.visibility = "visible";
+          disco.style.clipPath = `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+        } else if (final.t >= 1.32) {
+          disco.style.visibility = "visible";
+          disco.style.clipPath = "";
+        } else disco.style.visibility = "hidden";
+      }
+    };
+
+    // sem ResizeObserver (navegador antigo, jsdom): mede no resize da janela
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
+    if (ro && palcoRef.current) ro.observe(palcoRef.current);
+    if (ro && telaRef.current) ro.observe(telaRef.current);
+    if (!ro) window.addEventListener("resize", medir);
+    medir();
+
+    let raf = 0;
+    let p = -1;
+    let enviado = -1;
+    const t0 = performance.now();
+    let ultimo = t0;
+    const quadro = (agora: number) => {
+      const dt = Math.min(0.05, (agora - ultimo) / 1000);
+      ultimo = agora;
+      const secao = secaoRef.current;
+      if (secao) {
+        const r = secao.getBoundingClientRect();
+        const percurso = r.height - window.innerHeight;
+        const alvo = percurso > 0 ? clamp(-r.top / percurso) : 0;
+        p = p < 0 ? alvo : p + (alvo - p) * amortecer(dt, 0.16);
+        if (Math.abs(alvo - p) < 0.0002) p = alvo;
+        // fora da tela não há o que desenhar (só mantém o estado em dia)
+        if (r.bottom > 0 && r.top < window.innerHeight) aplicar(p, (agora - t0) / 1000);
+        if (Math.abs(p - enviado) >= 0.0015 || (p === alvo && p !== enviado)) {
+          enviado = p;
+          setProgresso(p);
+        }
+      }
+      raf = requestAnimationFrame(quadro);
+    };
+    raf = requestAnimationFrame(quadro);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener("resize", medir);
+    };
+  }, [reduzido, panels]);
 
   const pular = skipTo ? (
     <a
@@ -580,7 +756,12 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
         ))}
       </ol>
 
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[4.25rem] sm:pt-[4.5rem]">
+      <div ref={telaRef} className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[4.25rem] sm:pt-[4.5rem]">
+        {/* disco âmbar do fechamento (recortado em círculo pela câmera) */}
+        <div ref={discoRef} aria-hidden className="invisible absolute inset-0 z-30 bg-[#f59e0b]">
+          <div className="forja-speedlines-tinta absolute inset-0 opacity-15" />
+        </div>
+
         <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2 px-2.5 pb-3 sm:gap-3 sm:px-6 sm:pb-8">
           {/* HUD + trilho das fases */}
           <div
@@ -604,40 +785,64 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
             </ol>
           </div>
 
-          {/* Quadros */}
-          <div className="relative flex-1">
-            <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-500", noFechamento && "opacity-0")}>
+          {/* Quadros: a câmera (efeito acima) move cada um */}
+          <div ref={palcoRef} className="relative flex-1">
+            {/* a perspectiva fica aqui (e não no palco) para o fechamento poder ficar acima do disco */}
+            <div aria-hidden className="absolute inset-0 [perspective:1400px]">
               {panels.map((p, i) => {
                 const estado = i < index ? "passado" : i === index ? "ativo" : "futuro";
                 const CenaAtual = CENAS[p.cena];
                 return (
                   <article
                     key={p.id}
+                    ref={(el) => {
+                      quadrosRef.current[i] = el;
+                    }}
                     data-estado={estado}
                     className={cn(
-                      "forja-quadro forja-papel forja-halftone absolute inset-0 flex flex-col overflow-hidden rounded-sm bg-surface sm:block",
-                      "transition-[clip-path,opacity,transform,visibility] duration-700 ease-[cubic-bezier(.7,0,.2,1)]",
-                      estado === "ativo" && "z-10 opacity-100 [clip-path:inset(0_0_0_0)]",
-                      estado === "passado" && "invisible z-0 scale-[1.18] opacity-0 [clip-path:inset(0_0_0_0)]",
-                      estado === "futuro" && "z-20 opacity-100 [clip-path:inset(0_0_0_100%)]",
+                      "forja-quadro forja-papel forja-halftone absolute inset-0 flex origin-top flex-col overflow-hidden rounded-sm bg-surface will-change-transform sm:block",
+                      i > 0 && "invisible",
                     )}
                   >
-                    {/* zoom só no cliente (estilo vindo do servidor seria bloqueado pelo CSP com hash) */}
-                    <ImagemDoQuadro
-                      painel={p}
-                      style={montado && i === index ? { transform: `scale(${escalaDoZoom(local)})` } : undefined}
-                    />
+                    {p.imagem ? (
+                      <picture className="absolute inset-0 block">
+                        {p.imagemCelular ? <source media="(max-width: 639px)" srcSet={p.imagemCelular} /> : null}
+                        <img
+                          ref={(el) => {
+                            imagensRef.current[i] = el;
+                          }}
+                          src={p.imagem}
+                          alt=""
+                          decoding="async"
+                          className="absolute left-0 top-0 h-full w-full max-w-none select-none object-cover will-change-transform"
+                        />
+                      </picture>
+                    ) : null}
+                    <div className="relative min-h-0 flex-1 sm:absolute sm:inset-0 sm:pl-[38%]">{p.imagem ? null : <CenaAtual />}</div>
+
+                    {p.imagem && p.closeup ? (
+                      <div
+                        ref={(el) => {
+                          closeupsRef.current[i] = el;
+                        }}
+                        className={cn(
+                          "invisible absolute top-[26%] z-10 aspect-[4/5] w-[40%] overflow-hidden border-[3px] border-ink bg-surface shadow-[6px_6px_0_0_rgba(0,0,0,.35)] sm:top-[24%] sm:w-[19%]",
+                          p.closeup.lado === "esquerda" ? "left-3 sm:left-6" : "right-3 sm:right-6",
+                        )}
+                      >
+                        <img src={p.imagemCelular ?? p.imagem} alt="" decoding="async" className="absolute left-0 top-0 h-full w-full max-w-none object-cover" />
+                      </div>
+                    ) : null}
+
                     <div
-                      className="relative min-h-0 flex-1 origin-center will-change-transform sm:absolute sm:inset-0 sm:pl-[38%]"
-                      // zoom só no cliente (estilo vindo do servidor seria bloqueado pelo CSP com hash)
-                      style={montado && i === index ? { transform: `scale(${escalaDoZoom(local)})` } : undefined}
+                      className={cn(
+                        "relative z-10 flex shrink-0 flex-col-reverse gap-2 p-2.5 pt-0 transition-opacity duration-300 sm:absolute sm:left-5 sm:top-5 sm:w-[34%] sm:min-w-72 sm:flex-col sm:gap-3 sm:p-0",
+                        i > index && "opacity-0",
+                      )}
                     >
-                      {p.imagem ? null : <CenaAtual />}
-                    </div>
-                    <div className="relative z-10 flex shrink-0 flex-col-reverse gap-2 p-2.5 pt-0 sm:absolute sm:left-5 sm:top-5 sm:w-[34%] sm:min-w-72 sm:flex-col sm:gap-3 sm:p-0">
                       <Legenda
                         painel={p}
-                        visiveis={i === index ? visiveis : p.caption.length}
+                        visiveis={i === index ? visiveis : i < index ? p.caption.length : 0}
                         digitando={i === index && digitando}
                       />
                       {p.balao ? <Balao texto={p.balao} visivel={i === index && !digitando} /> : null}
@@ -649,7 +854,8 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
             </div>
 
             <Abertura intro={intro} visivel={naAbertura} />
-            <Fechamento closing={closing} ativo={noFechamento} />
+            {/* o fechamento aparece quando o disco já cobriu a tela */}
+            <Fechamento closing={closing} ativo={noFechamento && local >= 0.3} />
           </div>
 
           <p
