@@ -130,6 +130,21 @@ npm i -D vitest jsdom @testing-library/react @testing-library/jest-dom @astrojs/
   o app ou para outra página copiando o arquivo e os dados.
 - **Testável isolado:** a lógica (rolagem → quadro, digitação, zoom, HUD) fica em funções puras exportadas e testadas.
 
+## Componente de referência: `inkwell-scroll-comic.tsx`
+`src/components/ui/inkwell-scroll-comic.tsx` é o modelo de scrollytelling original (câmera dentro dos quadros, insets laterais, legendas digitadas, disco que inunda a tela), copiado sem alterações. A demo está em `src/components/demos/inkwell-scroll-comic-demo.tsx`.
+
+Ele **não está em nenhuma página**, de propósito:
+- **Imagens e fonte externas:** busca as imagens em `kedhar-components.pages.dev` e a fonte no Google Fonts. Este site só serve arquivos próprios, e um teste do build garante isso.
+- **Choque com a CSP:** injeta um `<style>` e manda `style=""` no HTML. A CSP com hash deste site bloqueia os dois, como já aconteceu com os quadrinhos (ver Decisões).
+- **Câmera presa às imagens:** a câmera foi calibrada para aquelas ilustrações (pontos focais e posição do disco em frações da imagem). Fotos de banco de imagens no lugar delas desalinham o efeito.
+- **Conteúdo de outro autor:** os textos padrão são o portfólio de outra pessoa.
+
+O `ForjaScrollComic` aplica as mesmas ideias com a identidade do FORJA. Para usar o Inkwell numa página, primeiro:
+1. salve as imagens em `public/` e passe `assets="/quadros/"`;
+2. sirva as fontes localmente;
+3. mova o CSS para o `global.css`;
+4. aplique os estilos só depois de montar (`client:only="react"`).
+
 ## Decisões
 - **Tema:** Modo Noite por padrão e Claro pelo botão sol/lua. Fica salvo em `localStorage.forja_theme_mode` (a mesma
   chave do app) e é aplicado antes do primeiro desenho por `public/tema-inicial.js`, um arquivo externo, sem script inline.

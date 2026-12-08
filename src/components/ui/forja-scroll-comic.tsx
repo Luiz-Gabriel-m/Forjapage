@@ -157,7 +157,7 @@ function Chip({
     <span
       style={style}
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border-2 border-ink px-2.5 py-1 font-data text-[11px] font-semibold shadow-[3px_3px_0_0_var(--forja-ink)] sm:text-xs",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border-2 border-ink px-2.5 py-1 font-data text-xs font-semibold shadow-[3px_3px_0_0_var(--forja-ink)] sm:text-[13px]",
         tom === "neutro" && "bg-elevated text-text",
         tom === "critico" && "bg-critical text-white",
         tom === "ok" && "bg-surface text-ok",
@@ -325,7 +325,7 @@ function HudBar({ hud, className }: { hud: Hud; className?: string }) {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border-2 border-ink bg-surface/95 px-3 py-1.5 font-data text-xs text-text shadow-[3px_3px_0_0_var(--forja-ink)] sm:text-sm",
+        "flex flex-wrap items-center gap-x-3.5 gap-y-1 rounded-md border-2 border-ink bg-surface/95 px-3 py-1.5 font-data text-[13px] text-text shadow-[3px_3px_0_0_var(--forja-ink)] sm:gap-x-4 sm:text-sm",
         className,
       )}
     >
@@ -354,9 +354,17 @@ function Legenda({ painel, visiveis, digitando }: { painel: ComicPanel; visiveis
       <p className="font-tactical text-xs font-bold tracking-wide opacity-80 sm:text-sm">
         {painel.fase} · {painel.titulo}
       </p>
-      <p className="mt-1 min-h-[4.5em] text-[13px] font-medium leading-snug sm:text-[15px]">
-        {texto}
-        {digitando ? <span className="forja-cursor" /> : null}
+      <p className="mt-1 grid text-sm font-medium leading-snug sm:text-[15px]">
+        {/* fantasma: ocupa o espaço do texto inteiro, então a caixa não cresce durante a digitação */}
+        {texto.length < painel.caption.length ? (
+          <span className="invisible [grid-area:1/1]" aria-hidden>
+            {painel.caption}
+          </span>
+        ) : null}
+        <span className="[grid-area:1/1]">
+          {texto}
+          {digitando ? <span className="forja-cursor" /> : null}
+        </span>
       </p>
     </div>
   );
@@ -366,7 +374,7 @@ function Balao({ texto, visivel }: { texto: string; visivel: boolean }) {
   return (
     <p
       className={cn(
-        "forja-balao w-fit px-4 py-2 font-tactical text-base font-bold transition-all duration-300 sm:text-lg",
+        "forja-balao w-fit px-4 py-2 font-tactical text-base font-bold transition-all duration-300 sm:text-lg [@media(max-height:740px)_and_(max-width:639px)]:hidden",
         visivel ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
       )}
     >
@@ -465,7 +473,7 @@ function Abertura({ intro, visivel, estatico }: { intro: ForjaScrollComicProps["
             ),
       )}
     >
-      <h1 className="max-w-3xl font-tactical text-5xl font-bold leading-[0.92] text-text sm:text-7xl lg:text-8xl">
+      <h1 className="max-w-3xl font-tactical text-[2.6rem] font-bold leading-[0.92] text-text min-[400px]:text-5xl sm:text-7xl lg:text-8xl">
         {intro.titulo}
       </h1>
       <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{intro.texto}</p>
@@ -551,8 +559,8 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
         ))}
       </ol>
 
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-16">
-        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 pb-4 sm:px-6 sm:pb-8">
+      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[4.25rem] sm:pt-[4.5rem]">
+        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2 px-2.5 pb-3 sm:gap-3 sm:px-6 sm:pb-8">
           {/* HUD + trilho das fases */}
           <div
             aria-hidden
@@ -586,7 +594,7 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
                     key={p.id}
                     data-estado={estado}
                     className={cn(
-                      "forja-quadro forja-halftone absolute inset-0 overflow-hidden rounded-sm bg-surface",
+                      "forja-quadro forja-halftone absolute inset-0 flex flex-col overflow-hidden rounded-sm bg-surface sm:block",
                       "transition-[clip-path,opacity,transform,visibility] duration-700 ease-[cubic-bezier(.7,0,.2,1)]",
                       estado === "ativo" && "z-10 opacity-100 [clip-path:inset(0_0_0_0)]",
                       estado === "passado" && "invisible z-0 scale-[1.18] opacity-0 [clip-path:inset(0_0_0_0)]",
@@ -595,13 +603,13 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
                   >
                     {p.imagem ? <ImagemDoQuadro src={p.imagem} /> : null}
                     <div
-                      className="absolute inset-0 origin-center pb-40 pt-2 will-change-transform sm:pb-0 sm:pl-[38%] sm:pt-0"
+                      className="relative min-h-0 flex-1 origin-center will-change-transform sm:absolute sm:inset-0 sm:pl-[38%]"
                       // zoom só no cliente (estilo vindo do servidor seria bloqueado pelo CSP com hash)
                       style={montado && i === index ? { transform: `scale(${escalaDoZoom(local)})` } : undefined}
                     >
                       <CenaAtual />
                     </div>
-                    <div className="absolute inset-x-3 bottom-3 flex flex-col gap-3 sm:inset-x-auto sm:bottom-auto sm:left-5 sm:top-5 sm:w-[34%] sm:min-w-72">
+                    <div className="relative z-10 flex shrink-0 flex-col-reverse gap-2 p-2.5 pt-0 sm:absolute sm:left-5 sm:top-5 sm:w-[34%] sm:min-w-72 sm:flex-col sm:gap-3 sm:p-0">
                       <Legenda
                         painel={p}
                         visiveis={i === index ? visiveis : p.caption.length}
