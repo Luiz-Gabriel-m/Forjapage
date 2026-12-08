@@ -6,7 +6,7 @@ import { MECANICAS, PATENTES, TOTAL_PATENTES } from "@/data/forja";
 const formato = new Intl.NumberFormat("pt-BR");
 ---
 
-<MangaPagina id="como-funciona" labelledby="titulo-jogo" capitulo={4} titulo="As regras" sfx="BAM!" capa={{ src: "/quadros/quadro-3-ascensao-1440.webp", srcCelular: "/quadros/quadro-3-ascensao-960.webp", foco: "object-[55%_70%] origin-[55%_70%]", closeup: { src: "/quadros/quadro-3-ascensao-960.webp", foco: "object-[70%_18%] origin-[70%_18%] scale-[2.4]" }, narracao: "Cada degrau, uma patente. No topo, o Boss." }}>
+<MangaPagina id="como-funciona" labelledby="titulo-jogo" capitulo={4} titulo="As regras" sfx="BAM!" virada="carimbo" capa={{ src: "/quadros/quadro-3-ascensao-1440.webp", srcCelular: "/quadros/quadro-3-ascensao-960.webp", foco: "object-[55%_70%] origin-[55%_70%]", closeup: { src: "/quadros/quadro-3-ascensao-960.webp", foco: "object-[70%_18%] origin-[70%_18%] scale-[2.4]" }, abertura: "diagonal", camera: "aproxima", narracao: "Cada degrau, uma patente. No topo, o Boss." }}>
   <div>
     <div class="max-w-2xl">
       <h2 id="titulo-jogo" class="font-tactical text-5xl leading-none text-text sm:text-7xl">Como funciona o jogo</h2>
@@ -18,10 +18,7 @@ const formato = new Intl.NumberFormat("pt-BR");
 
     <!-- Régua das patentes -->
     <div class="forja-card mt-12 p-5 sm:p-7">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 class="font-tactical text-2xl font-bold text-text">{TOTAL_PATENTES} patentes, de Ferro a Lenda da Forja</h3>
-        <p class="text-sm text-muted">Ferro era a antiga Patinha.</p>
-      </div>
+      <h3 class="font-tactical text-2xl font-bold text-text">{TOTAL_PATENTES} patentes, de Ferro a Lenda da Forja</h3>
       <ol class="mt-6 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-9">
         {
           PATENTES.map((p, i) => (

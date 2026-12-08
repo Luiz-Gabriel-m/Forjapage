@@ -628,7 +628,7 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
         art.style.clipPath = clip;
         if (!visivel || !W) return;
 
-        const cam = painel.camera;
+        const cam = (celular && painel.cameraCelular) || painel.camera;
         const img = imagensRef.current[i];
         if (cam && img) {
           // close-up que cresce: a câmera abre junto com a caixa; nos outros, ao longo da leitura

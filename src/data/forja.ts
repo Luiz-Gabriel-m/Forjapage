@@ -50,6 +50,8 @@ export interface ComicPanel {
    * e um disco âmbar inunda a tela e vira o fechamento.
    */
   camera?: { de: PontoDeCamera; para: PontoDeCamera; mergulho?: { x: number; y: number } };
+  /** Câmera própria do celular (tela em pé mostra só ~40% da largura da ilustração). */
+  cameraCelular?: { de: PontoDeCamera; para: PontoDeCamera; mergulho?: { x: number; y: number } };
   /** Como o quadro entra: abre como página, nasce de um close-up lateral ou sobe de baixo. */
   entrada?: "pagina" | "closeup" | "sobe";
   /** Close-up (detalhe da mesma ilustração) que desliza pela lateral durante a leitura. */
@@ -102,18 +104,20 @@ export const PAINEIS: ComicPanel[] = [
   {
     id: "ascensao",
     fase: "Quadro 3",
-    titulo: "Da Patinha à Lenda",
+    titulo: "Do Ferro à Lenda",
     caption:
-      "Ferro (a antiga Patinha), Bronze, Prata, Ouro, Platina, Diamante, Veterano, Titã e Lenda da Forja, com ranking semanal e mensal no caminho. No topo, a arena do Boss Satoshi: 21.000 de vida, e cada XP vira dano.",
+      "Ferro, Bronze, Prata, Ouro, Platina, Diamante, Veterano, Titã e Lenda da Forja, com ranking semanal e mensal no caminho. No topo, a arena do Boss Satoshi: 21.000 de vida, e cada XP vira dano.",
     balao: "Satoshi, sua vez.",
     sfx: "KABOOM!",
     cena: "ascensao",
     imagem: "/quadros/quadro-3-ascensao-1440.webp",
     imagemCelular: "/quadros/quadro-3-ascensao-960.webp",
-    imagemFoco: "object-[40%_50%]",
+    // no celular o recorte mira o Boss (a moeda gigante no alto, à direita)
+    imagemFoco: "object-[66%_50%]",
     entrada: "sobe",
     // mergulha na moeda do Boss, que vira o disco âmbar do fechamento
     camera: { de: { x: 0.4, y: 0.5, z: 1.02 }, para: { x: 0.42, y: 0.45, z: 1.1 }, mergulho: { x: 0.7, y: 0.2 } },
+    cameraCelular: { de: { x: 0.66, y: 0.45, z: 1.02 }, para: { x: 0.76, y: 0.35, z: 1.12 }, mergulho: { x: 0.7, y: 0.2 } },
     closeup: { x: 0.26, y: 0.36, z: 2.8, lado: "direita", em: [0.2, 0.38] },
     hud: { xp: 35000, patente: "Lenda da Forja", cor: "#F97316", ofensiva: 120, combo: 2 },
   },

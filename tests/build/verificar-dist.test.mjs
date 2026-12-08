@@ -34,9 +34,11 @@ test("seções obrigatórias presentes", () => {
   for (const id of ["planos", "seguranca"]) {
     assert.match(html, new RegExp(`id="${id}"`), id);
   }
-  for (const t of ["Satoshi", "Lenda da Forja", "Patinha", "Ferro", "Open Finance", "Elite", "WhatsApp cifrado", "IA Gemini"]) {
+  for (const t of ["Satoshi", "Lenda da Forja", "Ferro", "Open Finance", "Elite", "WhatsApp cifrado", "IA Gemini"]) {
     assert.ok(html.includes(t), t);
   }
+  // nome antigo da 1ª patente: não aparece mais na página
+  assert.ok(!html.includes("Patinha"), "Patinha");
   assert.ok(html.includes('href="https://3-131-118-23.sslip.io/#/instalar"'), "link de instalação");
 });
 

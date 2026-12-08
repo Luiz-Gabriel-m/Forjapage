@@ -18,7 +18,8 @@ describe("conteúdo da landing (src/data/forja.ts)", () => {
     expect(PAINEIS[0].caption).toMatch(/sistema/);
     expect(PAINEIS[1].caption).toMatch(/armadura digital/);
     expect(PAINEIS[1].caption).toMatch(/XP/);
-    expect(PAINEIS[2].caption).toMatch(/Patinha/);
+    expect(PAINEIS[2].caption).toMatch(/Ferro/);
+    expect(PAINEIS[2].caption).not.toMatch(/Patinha/);
     expect(PAINEIS[2].caption).toMatch(/Lenda da Forja/);
     expect(PAINEIS[2].caption).toMatch(/Satoshi/);
     // imagem conceitual, se houver, só local

@@ -11,7 +11,13 @@ interface Capa {
   foco: string;
   closeup: { src: string; foco: string; lado?: "esquerda" | "direita" };
   narracao: string;
+  /** como o quadro se abre: cortina de cima, íris, corte diagonal, abre do meio ou vem da lateral */
+  abertura?: "cortina" | "iris" | "diagonal" | "meio" | "lateral";
+  /** movimento da câmera: recua (afasta), aproxima ou desce (percorre a ilustração de cima a baixo) */
+  camera?: "recua" | "aproxima" | "desce";
 }
+/** Como a folha chega na mesa: cada capítulo de um jeito, para a rolagem não ficar repetitiva. */
+type Virada = "vira" | "vira-direita" | "desliza" | "carimbo" | "corte";
 interface Props {
   id: string;
   labelledby: string;
@@ -19,22 +25,30 @@ interface Props {
   titulo: string;
   sfx: string;
   capa?: Capa;
+  virada?: Virada;
   class?: string;
 }
-const { id, labelledby, capitulo, titulo, sfx, capa, class: classe } = Astro.props;
+const { id, labelledby, capitulo, titulo, sfx, capa, virada = "vira", class: classe } = Astro.props;
 const n = String(capitulo).padStart(2, "0");
 const ladoEsquerdo = capa?.closeup.lado === "esquerda";
 ---
 
 <section id={id} aria-labelledby={labelledby} class="forja-pagina scroll-mt-16 px-2.5 py-6 sm:px-6 sm:py-12">
-  <div class:list={["forja-folha forja-papel mx-auto max-w-6xl px-4 pb-8 pt-4 sm:px-10 sm:pb-12 sm:pt-7", classe]}>
+  <div class:list={["forja-folha forja-papel", `forja-folha--${virada}`, "mx-auto max-w-6xl px-4 pb-8 pt-4 sm:px-10 sm:pb-12 sm:pt-7", classe]}>
     <div class="relative z-10 flex items-center justify-between gap-3">
       <span class="forja-capitulo">Cap. {n} · {titulo}</span>
       <span class="forja-pagina-numero hidden text-sm sm:inline">FORJA · p. {n}</span>
     </div>
     {
       capa ? (
-        <figure class="forja-capa relative z-10 mt-4 h-48 overflow-hidden border-[3px] border-ink bg-ink sm:mt-6 sm:h-72" aria-hidden="true">
+        <figure
+          class:list={[
+            "forja-capa relative z-10 mt-4 h-40 overflow-hidden border-[3px] border-ink bg-ink sm:mt-6 sm:h-60",
+            `forja-capa--${capa.abertura ?? "cortina"}`,
+            `forja-capa--${capa.camera ?? "recua"}`,
+          ]}
+          aria-hidden="true"
+        >
           <picture>
             <source media="(max-width: 639px)" srcset={capa.srcCelular} />
             <img src={capa.src} alt="" loading="lazy" decoding="async" class:list={["forja-capa__camera h-full w-full object-cover", capa.foco]} />

@@ -51,7 +51,7 @@ shot, radial focus lines bursting from behind, intense determined face. Amber gl
 and the HUD rings.
 ```
 
-## Quadro 3: da Patinha à Lenda e o Boss Satoshi
+## Quadro 3: do Ferro à Lenda e o Boss Satoshi
 Arquivo: `public/quadros/quadro-3-ascensao.webp`
 
 ```text

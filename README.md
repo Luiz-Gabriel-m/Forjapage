@@ -31,7 +31,7 @@ gerado pelo Astro, com o hash de cada script.
 1. **Quadrinhos por rolagem** (`ForjaScrollComic`), em 3 quadros e um fechamento:
    1. o caos do dia a dia e a falta de um sistema;
    2. o jogador entra no FORJA, o sistema liga, a armadura digital veste e o XP começa (com combo e ofensiva);
-   3. da Patinha (hoje Ferro) à Lenda da Forja, com ranking semanal e mensal e o Boss Satoshi;
+   3. do Ferro à Lenda da Forja, com ranking semanal e mensal e o Boss Satoshi;
    4. fechamento com o CTA para o app e o atalho para planos e instalação.
 2. **O que é o FORJA:** o app como jogo de vida real.
 3. **As 12 áreas:** Central, Rotina, Alarmes, Dieta, Treinos, Produtos, Evolução, Financeiro, Metas e Mapa 3D, Estudo, Ranking e Perfil.
@@ -174,7 +174,7 @@ O `ForjaScrollComic` aplica as mesmas ideias com a identidade do FORJA. Para usa
   (`useMontado`), e um teste do build garante isso.
 - **Dados reais:**
   - patentes, planos, combo e Boss conferidos no repositório do app (fontes citadas em `src/data/forja.ts`);
-  - a 1ª patente hoje se chama Ferro (era Patinha), e a página diz isso;
+  - a 1ª patente é Ferro (a Patinha, nome antigo, não aparece mais na página);
   - Pro e Elite aparecem como "Assinatura abre em breve", porque a cobrança ainda não existe;
   - o Open Finance aparece como simulado;
   - o APK não tem link público, então os botões de instalação levam à tela de instalação do próprio app.

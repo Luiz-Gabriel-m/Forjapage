@@ -423,7 +423,62 @@ html[data-modo="claro"] {
     /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
     html .forja-folha {
       animation-timeline: --forja-folha;
-      animation-range: entry 0% entry 70%;
+      /* distância fixa: a entrada dura o mesmo em páginas curtas e compridas */
+      animation-range: entry 0px entry 360px;
+    }
+    /* cada capítulo chega de um jeito (prop `virada` do MangaPagina) */
+    .forja-folha--vira {
+      transform-origin: left center;
+    }
+    .forja-folha--vira-direita {
+      animation-name: forja-vira-direita;
+      transform-origin: right center;
+    }
+    .forja-folha--desliza {
+      animation-name: forja-desliza;
+    }
+    .forja-folha--carimbo {
+      animation-name: forja-carimbo;
+    }
+    .forja-folha--corte {
+      animation-name: forja-corte;
+    }
+    /* a sombra da curva do papel só existe quando a folha vira */
+    .forja-folha--desliza::after,
+    .forja-folha--carimbo::after,
+    .forja-folha--corte::after {
+      display: none;
+    }
+    .forja-folha--vira-direita::after {
+      background: linear-gradient(270deg, rgba(0, 0, 0, 0.3), transparent 35%);
+    }
+    /* a onomatopeia da página bate como um carimbo logo depois que a folha assenta */
+    .forja-folha > .forja-sfx {
+      animation: forja-sfx-carimbo linear both;
+    }
+    html .forja-folha > .forja-sfx {
+      animation-timeline: --forja-folha;
+      animation-range: entry 220px entry 520px;
+    }
+    /* cards e balões entram em cascata, cada um pela própria posição na tela */
+    .forja-folha .forja-card,
+    .forja-folha .forja-fala {
+      animation: forja-card-entra linear both;
+    }
+    html .forja-folha .forja-card,
+    html .forja-folha .forja-fala {
+      animation-timeline: view();
+      animation-range: entry 5% entry 65%;
+    }
+    html .forja-folha .forja-card:nth-child(3n + 2) {
+      animation-range: entry 15% entry 75%;
+    }
+    html .forja-folha .forja-card:nth-child(3n) {
+      animation-range: entry 25% entry 85%;
+    }
+    .forja-folha .forja-fala {
+      animation-name: forja-fala-entra;
+      transform-origin: 80% 100%;
     }
     .forja-folha::after {
       /* sombra da curva do papel, some quando a página assenta */
@@ -438,7 +493,8 @@ html[data-modo="claro"] {
     /* linha do tempo em regra separada: o minificador fundiria no atalho `animation`, que o Chrome rejeita */
     html .forja-folha::after {
       animation-timeline: --forja-folha;
-      animation-range: entry 0% entry 70%;
+      /* distância fixa: a entrada dura o mesmo em páginas curtas e compridas */
+      animation-range: entry 0px entry 360px;
     }
   }
 }
@@ -490,6 +546,25 @@ html[data-modo="claro"] {
       animation-timeline: --forja-capa;
       animation-range: entry 80% cover 50%;
     }
+    /* variações de abertura e de câmera (props `abertura` e `camera` da capa) */
+    .forja-capa--iris {
+      animation-name: forja-capa-iris;
+    }
+    .forja-capa--diagonal {
+      animation-name: forja-capa-diagonal;
+    }
+    .forja-capa--meio {
+      animation-name: forja-capa-meio;
+    }
+    .forja-capa--lateral {
+      animation-name: forja-capa-lateral;
+    }
+    .forja-capa--aproxima .forja-capa__camera {
+      animation-name: forja-capa-aproxima;
+    }
+    .forja-capa--desce .forja-capa__camera {
+      animation-name: forja-capa-desce;
+    }
     /* chamada final: um disco âmbar inunda a última página */
     .forja-disco-final {
       animation: forja-inunda linear both;
@@ -508,6 +583,31 @@ html[data-modo="claro"] {
 @keyframes forja-capa-recua {
   from { scale: 1.5; }
   to { scale: 1; }
+}
+@keyframes forja-capa-iris {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(80% at 50% 50%); }
+}
+@keyframes forja-capa-diagonal {
+  from { clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%); }
+  to { clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%); }
+}
+@keyframes forja-capa-meio {
+  from { clip-path: inset(0 50% 0 50%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes forja-capa-lateral {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes forja-capa-aproxima {
+  from { scale: 1; }
+  to { scale: 1.3; }
+}
+/* percorre a ilustração de cima para baixo (a capa é mais larga que a imagem: sobra altura) */
+@keyframes forja-capa-desce {
+  from { object-position: var(--foco-x, 50%) 0%; scale: 1.12; }
+  to { object-position: var(--foco-x, 50%) 75%; scale: 1; }
 }
 @keyframes forja-closeup-entra {
   from { translate: 170% 0; rotate: 12deg; }
@@ -544,11 +644,92 @@ html[data-modo="claro"] {
 }
 @keyframes forja-vira-entra {
   from {
-    transform: rotateY(-38deg) translateX(6%);
-    opacity: 0.2;
+    transform: rotateY(-26deg) translateX(3%);
+    opacity: 0.45;
   }
   to {
     transform: none;
+    opacity: 1;
+  }
+}
+@keyframes forja-vira-direita {
+  from {
+    transform: rotateY(26deg) translateX(-3%);
+    opacity: 0.45;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes forja-desliza {
+  from {
+    transform: translateY(70px) rotate(-1.8deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes forja-carimbo {
+  0% {
+    transform: scale(1.1) rotate(2.5deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.985) rotate(-0.4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* corte diagonal: a página é revelada por uma lâmina inclinada (folga para a sombra dura) */
+@keyframes forja-corte {
+  from {
+    clip-path: polygon(-5% -5%, -5% -5%, -45% 110%, -45% 110%);
+  }
+  to {
+    clip-path: polygon(-5% -5%, 150% -5%, 110% 110%, -45% 110%);
+  }
+}
+@keyframes forja-sfx-carimbo {
+  0% {
+    scale: 2.2;
+    opacity: 0;
+  }
+  65% {
+    scale: 0.92;
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes forja-card-entra {
+  from {
+    translate: 0 26px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes forja-fala-entra {
+  0% {
+    scale: 0.6;
+    opacity: 0;
+  }
+  70% {
+    scale: 1.04;
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
     opacity: 1;
   }
 }
