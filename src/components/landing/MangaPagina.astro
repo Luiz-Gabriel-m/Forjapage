@@ -1,0 +1,28 @@
+---
+/* Uma seção da landing como página de mangá: folha de papel sobre a mesa, tarja do capítulo,
+   número da página e uma onomatopeia. Entra "virando a página" com a rolagem (CSS, global.css). */
+interface Props {
+  id: string;
+  labelledby: string;
+  capitulo: number;
+  titulo: string;
+  sfx: string;
+  class?: string;
+}
+const { id, labelledby, capitulo, titulo, sfx, class: classe } = Astro.props;
+const n = String(capitulo).padStart(2, "0");
+---
+
+<section id={id} aria-labelledby={labelledby} class="forja-pagina scroll-mt-16 px-2.5 py-6 sm:px-6 sm:py-12">
+  <div class:list={["forja-folha forja-papel mx-auto max-w-6xl px-4 pb-8 pt-4 sm:px-10 sm:pb-12 sm:pt-7", classe]}>
+    <div class="relative z-10 flex items-center justify-between gap-3">
+      <span class="forja-capitulo">Cap. {n} · {titulo}</span>
+      <span class="forja-pagina-numero hidden text-sm sm:inline">FORJA · p. {n}</span>
+    </div>
+    <span class="forja-sfx absolute right-3 top-12 text-5xl sm:right-10 sm:top-16 sm:text-8xl" aria-hidden="true">{sfx}</span>
+    <div class="relative z-10 mt-6 sm:mt-10">
+      <slot />
+    </div>
+    <span class="forja-pagina-numero absolute bottom-2 right-4 text-xs sm:hidden" aria-hidden="true">p. {n}</span>
+  </div>
+</section>

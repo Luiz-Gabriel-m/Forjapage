@@ -3,13 +3,14 @@ import { Check } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Icone from "./Icone";
+import MangaPagina from "./MangaPagina.astro";
 import { APP_URL, LINKS_ACESSO, PLANOS } from "@/data/forja";
 ---
 
-<section id="acesso" aria-labelledby="titulo-acesso" class="scroll-mt-16 border-t border-line bg-surface/40 py-14 sm:py-28">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+<MangaPagina id="acesso" labelledby="titulo-acesso" capitulo={6} titulo="A sua vez" sfx="BORA!">
+  <div>
     <div class="max-w-2xl">
-      <h2 id="titulo-acesso" class="font-tactical text-4xl font-bold leading-tight text-text sm:text-5xl">Comece agora</h2>
+      <h2 id="titulo-acesso" class="font-tactical text-5xl leading-none text-text sm:text-7xl">Comece agora</h2>
       <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
         Abra no navegador ou instale no celular. A conta é grátis e o primeiro XP entra no mesmo dia.
       </p>
@@ -23,10 +24,10 @@ import { APP_URL, LINKS_ACESSO, PLANOS } from "@/data/forja";
               href={l.href}
               rel="noopener"
               class:list={[
-                "group flex h-full gap-4 rounded-[var(--forja-radius)] border-2 p-5 transition-colors",
+                "group flex h-full gap-4 rounded-sm border-[3px] p-5 transition-colors",
                 i === 0
                   ? "border-ink bg-amber text-on-amber shadow-[4px_4px_0_0_var(--forja-ink)] hover:bg-amber-hover"
-                  : "forja-card border-line hover:border-amber",
+                  : "forja-card hover:bg-amber-soft",
               ]}
             >
               <Icone nome={l.icone} className={i === 0 ? "size-6 shrink-0" : "size-6 shrink-0 text-amber"} />
@@ -97,4 +98,4 @@ import { APP_URL, LINKS_ACESSO, PLANOS } from "@/data/forja";
     </ul>
     <p class="mt-5 text-sm text-muted">Valores mensais em reais. A cobrança dos planos pagos ainda não está aberta.</p>
   </div>
-</section>
+</MangaPagina>

@@ -5,26 +5,30 @@ import { cn } from "@/lib/utils";
 import { APP_URL, INSTALAR_URL } from "@/data/forja";
 ---
 
-<section aria-labelledby="titulo-cta" class="relative overflow-hidden border-t border-line py-16 sm:py-32">
-  <div class="forja-speedlines absolute inset-0 opacity-50" aria-hidden="true"></div>
-  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,var(--forja-amber-soft),transparent_60%)]" aria-hidden="true"></div>
-  <div class="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
-    <h2 id="titulo-cta" class="font-tactical text-5xl font-bold leading-[0.95] text-text sm:text-7xl">Acende a forja hoje.</h2>
-    <p class="mx-auto mt-5 max-w-xl text-base text-muted sm:text-lg">
-      Crie a conta, responda às perguntas da primeira tela e o primeiro XP entra no mesmo dia. Funciona no navegador, no
-      Android e no iPhone.
-    </p>
-    <a
-      href={APP_URL}
-      rel="noopener"
-      class={cn(
-        buttonVariants({ size: "lg" }),
-        "mt-9 h-13 border-2 border-ink px-8 font-tactical text-xl font-bold shadow-[5px_5px_0_0_var(--forja-ink)] hover:bg-amber-hover",
-      )}
-    >
-      <Flame className="size-5" aria-hidden="true" />
-      Começar no FORJA
-    </a>
+<section aria-labelledby="titulo-cta" class="forja-pagina px-2.5 py-6 sm:px-6 sm:py-12">
+  <div class="forja-folha forja-papel relative mx-auto max-w-6xl overflow-hidden px-4 py-16 sm:py-28">
+    <div class="forja-speedlines absolute inset-0 opacity-25" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,#fffdf8_0,#fffdf8_28%,transparent_62%)]" aria-hidden="true"></div>
+    <span class="forja-sfx absolute left-4 top-6 text-5xl sm:left-12 sm:top-10 sm:text-8xl" aria-hidden="true">FWOOM!</span>
+    <div class="relative mx-auto max-w-3xl text-center">
+      <h2 id="titulo-cta" class="text-balance text-6xl leading-[0.9] text-text sm:text-8xl">Acende a forja hoje.</h2>
+      <p class="mx-auto mt-5 max-w-xl text-base text-muted sm:text-lg">
+        Crie a conta, responda às perguntas da primeira tela e o primeiro XP entra no mesmo dia. Funciona no navegador, no
+        Android e no iPhone.
+      </p>
+      <a
+        href={APP_URL}
+        rel="noopener"
+        class={cn(
+          buttonVariants({ size: "lg" }),
+          "forja-manga mt-9 h-14 rounded-sm border-[3px] border-ink px-8 text-2xl tracking-wide shadow-[5px_5px_0_0_var(--forja-ink)] hover:bg-amber-hover",
+        )}
+      >
+        <Flame className="size-6" aria-hidden="true" />
+        Começar no FORJA
+      </a>
+    </div>
+    <p class="forja-capitulo absolute bottom-4 right-4 sm:bottom-6 sm:right-8">Continua no app…</p>
   </div>
 </section>
 

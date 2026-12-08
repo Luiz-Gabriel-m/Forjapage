@@ -1,12 +1,13 @@
 ---
+import MangaPagina from "./MangaPagina.astro";
 import Icone from "./Icone";
 import { DIFERENCIAIS, SEGURANCA, TAMBEM_CONECTA } from "@/data/forja";
 ---
 
-<section id="diferenciais" aria-labelledby="titulo-diferenciais" class="scroll-mt-16 border-t border-line py-14 sm:py-28">
-  <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+<MangaPagina id="diferenciais" labelledby="titulo-diferenciais" capitulo={5} titulo="Os poderes" sfx="ZAP!">
+  <div class="grid gap-12 lg:grid-cols-[1fr_22rem] lg:items-start">
     <div>
-      <h2 id="titulo-diferenciais" class="font-tactical text-4xl font-bold leading-tight text-text sm:text-5xl">Diferenciais</h2>
+      <h2 id="titulo-diferenciais" class="font-tactical text-5xl leading-none text-text sm:text-7xl">Diferenciais</h2>
       <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
         Funciona onde você já está: uma mensagem no WhatsApp ou uma foto já registram o gasto ou a refeição.
       </p>
@@ -73,7 +74,7 @@ import { DIFERENCIAIS, SEGURANCA, TAMBEM_CONECTA } from "@/data/forja";
     </figure>
   </div>
 
-  <div id="seguranca" class="mx-auto mt-16 max-w-6xl scroll-mt-16 px-4 sm:px-6">
+  <div id="seguranca" class="mt-16 scroll-mt-16">
     <h3 class="font-tactical text-2xl font-bold text-text">Segurança em detalhe</h3>
     <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {
@@ -87,4 +88,4 @@ import { DIFERENCIAIS, SEGURANCA, TAMBEM_CONECTA } from "@/data/forja";
       }
     </ul>
   </div>
-</section>
+</MangaPagina>

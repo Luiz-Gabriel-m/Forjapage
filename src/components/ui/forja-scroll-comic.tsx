@@ -370,6 +370,18 @@ function Legenda({ painel, visiveis, digitando }: { painel: ComicPanel; visiveis
   );
 }
 
+/** Onomatopeia de mangá no canto do quadro; "estoura" quando o quadro fica ativo (CSS). */
+function Onomatopeia({ texto }: { texto: string }) {
+  return (
+    <span
+      aria-hidden
+      className="forja-sfx forja-sfx-pop absolute right-3 top-3 z-20 text-[2.6rem] sm:bottom-8 sm:left-8 sm:right-auto sm:top-auto sm:text-[clamp(3rem,6.5vw,6rem)]"
+    >
+      {texto}
+    </span>
+  );
+}
+
 function Balao({ texto, visivel }: { texto: string; visivel: boolean }) {
   return (
     <p
@@ -434,7 +446,7 @@ function Fechamento({
       />
       <div className="relative mx-auto max-w-2xl px-6">
         <img src="/forja-icone.svg" alt="" width={72} height={72} className="mx-auto mb-6 size-16 rounded-2xl border-[3px] border-ink shadow-[5px_5px_0_0_var(--forja-ink)] sm:size-18" />
-        <h2 className="font-tactical text-5xl font-bold leading-[0.95] text-text sm:text-7xl">{closing.titulo}</h2>
+        <h2 className="forja-manga text-balance text-6xl leading-[0.9] text-text sm:text-7xl lg:text-8xl">{closing.titulo}</h2>
         <p className="mx-auto mt-5 max-w-lg text-base text-muted sm:text-lg">{closing.texto}</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button
@@ -473,7 +485,7 @@ function Abertura({ intro, visivel, estatico }: { intro: ForjaScrollComicProps["
             ),
       )}
     >
-      <h1 className="max-w-3xl font-tactical text-[2.6rem] font-bold leading-[0.92] text-text min-[400px]:text-5xl sm:text-7xl lg:text-8xl">
+      <h1 className="forja-manga max-w-3xl text-[3.2rem] leading-[0.9] text-text min-[400px]:text-6xl sm:text-8xl lg:text-9xl">
         {intro.titulo}
       </h1>
       <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{intro.texto}</p>
@@ -490,9 +502,10 @@ function ComicEstatico({ panels, closing, intro }: ForjaScrollComicProps) {
         return (
           <article key={p.id} className="space-y-4">
             <HudBar hud={p.hud} className="w-fit" />
-            <div className="forja-quadro forja-halftone relative h-[22rem] overflow-hidden rounded-sm bg-surface sm:h-[26rem]">
+            <div className="forja-quadro forja-papel forja-halftone relative h-[22rem] overflow-hidden rounded-sm bg-surface sm:h-[26rem]">
               {p.imagem ? <ImagemDoQuadro src={p.imagem} /> : null}
               <CenaAtual />
+              {p.sfx ? <Onomatopeia texto={p.sfx} /> : null}
             </div>
             <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
               <Legenda painel={p} visiveis={p.caption.length} digitando={false} />
@@ -594,7 +607,7 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
                     key={p.id}
                     data-estado={estado}
                     className={cn(
-                      "forja-quadro forja-halftone absolute inset-0 flex flex-col overflow-hidden rounded-sm bg-surface sm:block",
+                      "forja-quadro forja-papel forja-halftone absolute inset-0 flex flex-col overflow-hidden rounded-sm bg-surface sm:block",
                       "transition-[clip-path,opacity,transform,visibility] duration-700 ease-[cubic-bezier(.7,0,.2,1)]",
                       estado === "ativo" && "z-10 opacity-100 [clip-path:inset(0_0_0_0)]",
                       estado === "passado" && "invisible z-0 scale-[1.18] opacity-0 [clip-path:inset(0_0_0_0)]",
@@ -617,9 +630,7 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
                       />
                       {p.balao ? <Balao texto={p.balao} visivel={i === index && !digitando} /> : null}
                     </div>
-                    <p className="pointer-events-none absolute bottom-4 right-5 hidden font-tactical text-[clamp(2rem,5vw,4.5rem)] font-bold leading-none text-text/10 sm:block">
-                      {p.fase}
-                    </p>
+                    {p.sfx ? <Onomatopeia texto={p.sfx} /> : null}
                   </article>
                 );
               })}

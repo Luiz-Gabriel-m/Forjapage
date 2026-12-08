@@ -4,6 +4,7 @@
 @import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource/rajdhani/600.css";
 @import "@fontsource/rajdhani/700.css";
+@import "@fontsource/bangers/400.css";
 
 /* ==========================================================================
    FORJA — tokens "Batcaverna" (mesmos valores de frontend/assets/css/forja-theme.css)
@@ -119,6 +120,7 @@ html[data-modo="claro"] {
   --color-ring: var(--ring);
 
   --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-manga: "Bangers", "Rajdhani", Impact, sans-serif;
   --font-tactical: "Rajdhani", "Inter Variable", system-ui, sans-serif;
   --font-data: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
@@ -259,6 +261,208 @@ html[data-modo="claro"] {
   }
 }
 
+
+
+/* ==========================================================================
+   MANGÁ — a página inteira como um volume de mangá shonen
+   As seções são folhas de papel sobre a mesa (a mesa segue o Modo Noite/Claro);
+   dentro da folha, os tokens viram tinta preta + retícula + âmbar como cor especial.
+   ========================================================================== */
+.forja-papel {
+  --forja-base: #f4efe4;
+  --forja-surface: #fffdf8;
+  --forja-elevated: #efe9dc;
+  --forja-line: #1a1a1a;
+  --forja-line-strong: #0a0a0a;
+  --forja-text: #0d0d0d;
+  --forja-muted: #333333;
+  --forja-faint: #5c5c5c;
+  --forja-amber: #e48a00;
+  --forja-amber-hover: #c97800;
+  --forja-amber-soft: rgba(228, 138, 0, 0.16);
+  --forja-on-amber: #0d0d0d;
+  --forja-steel: #0369a1;
+  --forja-ok: #15803d;
+  --forja-critical: #c81e1e;
+  --forja-critical-soft: rgba(200, 30, 30, 0.12);
+  --forja-metal-top: #0a0a0a;
+  --forja-metal-side: #0a0a0a;
+  --forja-halftone: rgba(0, 0, 0, 0.2);
+  --forja-ink: #0a0a0a;
+  --forja-caption: #ffffff;
+  --forja-on-caption: #0d0d0d;
+  color-scheme: light;
+  color: var(--forja-text);
+}
+
+/* a folha: papel, contorno de tinta, sombra na mesa */
+.forja-folha {
+  position: relative;
+  background: var(--forja-surface);
+  border: 3px solid var(--forja-ink);
+  box-shadow: 10px 10px 0 0 rgba(0, 0, 0, 0.55);
+  transform-origin: left center;
+  isolation: isolate;
+}
+.forja-folha::before {
+  /* retícula leve no papel inteiro */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  z-index: -1;
+}
+
+/* tarja do capítulo e número da página */
+.forja-capitulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--forja-ink);
+  color: #fffdf8;
+  font-family: var(--font-manga);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  padding: 0.25rem 0.75rem 0.15rem;
+  transform: skew(-8deg);
+}
+.forja-pagina-numero {
+  font-family: var(--font-manga);
+  letter-spacing: 0.1em;
+  color: var(--forja-faint);
+}
+
+/* títulos no letreiro de mangá */
+.forja-papel h2,
+.forja-papel h3,
+.forja-manga {
+  font-family: var(--font-manga);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+.forja-papel h2 {
+  line-height: 0.95;
+}
+
+/* onomatopeia: letras grandes, âmbar com contorno de tinta, tortas */
+.forja-sfx {
+  font-family: var(--font-manga);
+  line-height: 0.85;
+  color: var(--forja-amber);
+  -webkit-text-stroke: 3px var(--forja-ink);
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0 var(--forja-ink);
+  transform: rotate(-9deg);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* quadro de mangá: cards viram painéis de tinta (sem cantos arredondados nem metal) */
+.forja-papel .forja-card {
+  background: var(--forja-surface);
+  border: 3px solid var(--forja-ink);
+  border-radius: 2px;
+  box-shadow: none;
+}
+.forja-papel .forja-card:nth-child(odd) {
+  transform: rotate(-0.5deg);
+}
+.forja-papel .forja-card:nth-child(even) {
+  transform: rotate(0.4deg);
+}
+
+/* balão de fala retangular-arredondado (para frases de efeito nas seções) */
+.forja-fala {
+  position: relative;
+  background: #fffdf8;
+  color: #0d0d0d;
+  border: 3px solid var(--forja-ink);
+  border-radius: 50% / 38%;
+  padding: 1.4rem 2rem;
+  text-align: center;
+}
+.forja-fala::after {
+  content: "";
+  position: absolute;
+  bottom: -22px;
+  right: 22%;
+  width: 34px;
+  height: 26px;
+  background: #fffdf8;
+  border-right: 3px solid var(--forja-ink);
+  border-bottom: 3px solid var(--forja-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  transform: skewX(-25deg);
+}
+
+/* linhas de foco em tinta (dentro do papel) */
+.forja-papel .forja-speedlines,
+.forja-speedlines-tinta {
+  background: url("/linhas-velocidade-tinta.svg") center / cover no-repeat;
+}
+
+/* virada de página: a folha entra girando na lombada (rolagem controla a animação) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .forja-pagina {
+      perspective: 2000px;
+    }
+    .forja-folha {
+      view-timeline: --forja-folha block;
+      animation: forja-vira-entra linear both;
+      animation-timeline: --forja-folha;
+      animation-range: entry 0% entry 70%;
+    }
+    .forja-folha::after {
+      /* sombra da curva do papel, some quando a página assenta */
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 35%, transparent 80%, rgba(0, 0, 0, 0.18));
+      opacity: 0;
+      animation: forja-vira-sombra linear both;
+      animation-timeline: --forja-folha;
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+/* onomatopeia dos quadrinhos estoura quando o quadro entra */
+@media (prefers-reduced-motion: no-preference) {
+  [data-estado="ativo"] .forja-sfx-pop {
+    animation: forja-estoura 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+}
+@keyframes forja-estoura {
+  from {
+    transform: rotate(-24deg) scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-9deg) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes forja-vira-entra {
+  from {
+    transform: rotateY(-38deg) translateX(6%);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes forja-vira-sombra {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 
 /* ==========================================================================
    Pré-loader (Preloader.astro + public/tema-inicial.js)

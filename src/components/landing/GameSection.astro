@@ -1,14 +1,15 @@
 ---
+import MangaPagina from "./MangaPagina.astro";
 import Icone from "./Icone";
 import { MECANICAS, PATENTES, TOTAL_PATENTES } from "@/data/forja";
 
 const formato = new Intl.NumberFormat("pt-BR");
 ---
 
-<section id="como-funciona" aria-labelledby="titulo-jogo" class="scroll-mt-16 border-t border-line py-14 sm:py-28">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+<MangaPagina id="como-funciona" labelledby="titulo-jogo" capitulo={4} titulo="As regras" sfx="BAM!">
+  <div>
     <div class="max-w-2xl">
-      <h2 id="titulo-jogo" class="font-tactical text-4xl font-bold leading-tight text-text sm:text-5xl">Como funciona o jogo</h2>
+      <h2 id="titulo-jogo" class="font-tactical text-5xl leading-none text-text sm:text-7xl">Como funciona o jogo</h2>
       <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
         Tudo o que você cumpre no dia vira XP. O XP sobe a patente, alimenta as competições e, lá no topo, vira dano no
         Boss.
@@ -82,4 +83,4 @@ const formato = new Intl.NumberFormat("pt-BR");
       </li>
     </ul>
   </div>
-</section>
+</MangaPagina>

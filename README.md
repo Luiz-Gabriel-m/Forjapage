@@ -55,6 +55,15 @@ Cada quadro aceita uma imagem local opcional, que fica atrás da cena e é escur
 Sem imagem, o quadro usa a cena ilustrada por código (SVG + ícones `lucide-react`). Use só arquivos locais: o teste
 recusa caminho fora de `/quadros/` e o teste do build recusa links externos.
 
+## Estilo mangá
+A página inteira é um volume de mangá shonen:
+- **Folhas e mesa:** cada seção é uma folha de papel (tinta preta, retícula, âmbar como cor especial) sobre a "mesa", que segue o Modo Noite ou Claro.
+- **Capítulos:** cada folha tem tarja de capítulo, número de página e uma onomatopeia (TCHAN!, VUSH!, BAM!, ZAP!, BORA!). Os quadros da abertura também têm a sua (TRIIIM!, VRUUUM!, KABOOM!).
+- **Virada de página:** cada seção entra girando na lombada conforme a rolagem. É só CSS (`animation-timeline`), sem JavaScript nem `style` inline. Em navegador sem suporte ou com movimento reduzido, a página aparece parada.
+- **Fontes:** títulos e onomatopeias em Bangers (licença OFL), servida localmente.
+- **Componentes:** `src/components/landing/MangaPagina.astro` (molde da página) e as classes `.forja-papel`, `.forja-folha`, `.forja-sfx` e `.forja-fala` em `global.css`.
+- **Ilustrações:** prompts prontos em [`docs/PROMPTS-IMAGENS.md`](docs/PROMPTS-IMAGENS.md).
+
 ## Stack
 - **Astro 7** (site estático) + **React 19** só onde há interação: quadrinhos e botão de tema (`client:load`). As outras seções são HTML puro.
 - **TypeScript** estrito, alias `@/*` → `src/*`.

@@ -29,6 +29,8 @@ export interface ComicPanel {
   titulo: string;
   caption: string;
   balao?: string;
+  /** Onomatopeia do quadro, no letreiro de mangá. */
+  sfx?: string;
   cena: Cena;
   hud: Hud;
   /**
@@ -47,6 +49,7 @@ export const PAINEIS: ComicPanel[] = [
     caption:
       "Alarme adiado quatro vezes, almoço pulado, treino para amanhã e um delivery no cartão que ninguém lembra de ter pedido. Tudo espalhado e nenhum placar. Faltava um sistema.",
     balao: "Preciso de um sistema.",
+    sfx: "TRIIIM!",
     cena: "caos",
     hud: { xp: 0, patente: "Sem patente", cor: "#5b6172", ofensiva: 0, combo: 0 },
   },
@@ -57,6 +60,7 @@ export const PAINEIS: ComicPanel[] = [
     caption:
       "Você entra no FORJA e o painel acende: dieta, treino, rotina e dinheiro no mesmo lugar. A armadura digital veste, e cada água, refeição e treino marcado vira XP, com combo e ofensiva.",
     balao: "Isso contou? Contou.",
+    sfx: "VRUUUM!",
     cena: "ativacao",
     hud: { xp: 640, patente: "Bronze II", cor: "#CD7F32", ofensiva: 7, combo: 2 },
   },
@@ -67,6 +71,7 @@ export const PAINEIS: ComicPanel[] = [
     caption:
       "Ferro (a antiga Patinha), Bronze, Prata, Ouro, Platina, Diamante, Veterano, Titã e Lenda da Forja, com ranking semanal e mensal no caminho. No topo, a arena do Boss Satoshi: 21.000 de vida, e cada XP vira dano.",
     balao: "Satoshi, sua vez.",
+    sfx: "KABOOM!",
     cena: "ascensao",
     hud: { xp: 35000, patente: "Lenda da Forja", cor: "#F97316", ofensiva: 120, combo: 2 },
   },
