@@ -22,7 +22,10 @@ describe("conteúdo da landing (src/data/forja.ts)", () => {
     expect(PAINEIS[2].caption).toMatch(/Lenda da Forja/);
     expect(PAINEIS[2].caption).toMatch(/Satoshi/);
     // imagem conceitual, se houver, só local
-    for (const p of PAINEIS) if (p.imagem) expect(p.imagem).toMatch(/^\/quadros\//);
+    for (const p of PAINEIS) {
+      if (p.imagem) expect(p.imagem).toMatch(/^\/quadros\/[\w-]+\.webp$/);
+      if (p.imagemCelular) expect(p.imagemCelular).toMatch(/^\/quadros\/[\w-]+\.webp$/);
+    }
   });
 
   it("HUD só sobe ao longo da história", () => {

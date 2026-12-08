@@ -312,12 +312,20 @@ const CENAS: Record<Cena, () => React.ReactElement> = {
 };
 
 /** Imagem conceitual opcional atrás da cena (arquivo local em public/), escurecida para o texto ler bem. */
-function ImagemDoQuadro({ src }: { src: string }) {
+/** Ilustração do quadro: ocupa o quadro inteiro; no celular, versão menor e recorte no personagem. */
+function ImagemDoQuadro({ painel, style }: { painel: ComicPanel; style?: React.CSSProperties }) {
+  if (!painel.imagem) return null;
   return (
-    <>
-      <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--forja-surface)_0%,transparent_70%)] opacity-90" />
-    </>
+    <picture className="absolute inset-0 block">
+      {painel.imagemCelular ? <source media="(max-width: 639px)" srcSet={painel.imagemCelular} /> : null}
+      <img
+        src={painel.imagem}
+        alt=""
+        decoding="async"
+        className={cn("h-full w-full origin-center object-cover will-change-transform sm:object-center", painel.imagemFoco)}
+        style={style}
+      />
+    </picture>
   );
 }
 
@@ -503,8 +511,8 @@ function ComicEstatico({ panels, closing, intro }: ForjaScrollComicProps) {
           <article key={p.id} className="space-y-4">
             <HudBar hud={p.hud} className="w-fit" />
             <div className="forja-quadro forja-papel forja-halftone relative h-[22rem] overflow-hidden rounded-sm bg-surface sm:h-[26rem]">
-              {p.imagem ? <ImagemDoQuadro src={p.imagem} /> : null}
-              <CenaAtual />
+              <ImagemDoQuadro painel={p} />
+              {p.imagem ? null : <CenaAtual />}
               {p.sfx ? <Onomatopeia texto={p.sfx} /> : null}
             </div>
             <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -614,13 +622,17 @@ export function ForjaScrollComic({ panels, closing, intro, skipTo, className }: 
                       estado === "futuro" && "z-20 opacity-100 [clip-path:inset(0_0_0_100%)]",
                     )}
                   >
-                    {p.imagem ? <ImagemDoQuadro src={p.imagem} /> : null}
+                    {/* zoom só no cliente (estilo vindo do servidor seria bloqueado pelo CSP com hash) */}
+                    <ImagemDoQuadro
+                      painel={p}
+                      style={montado && i === index ? { transform: `scale(${escalaDoZoom(local)})` } : undefined}
+                    />
                     <div
                       className="relative min-h-0 flex-1 origin-center will-change-transform sm:absolute sm:inset-0 sm:pl-[38%]"
                       // zoom só no cliente (estilo vindo do servidor seria bloqueado pelo CSP com hash)
                       style={montado && i === index ? { transform: `scale(${escalaDoZoom(local)})` } : undefined}
                     >
-                      <CenaAtual />
+                      {p.imagem ? null : <CenaAtual />}
                     </div>
                     <div className="relative z-10 flex shrink-0 flex-col-reverse gap-2 p-2.5 pt-0 sm:absolute sm:left-5 sm:top-5 sm:w-[34%] sm:min-w-72 sm:flex-col sm:gap-3 sm:p-0">
                       <Legenda

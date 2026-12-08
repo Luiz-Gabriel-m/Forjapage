@@ -34,10 +34,14 @@ export interface ComicPanel {
   cena: Cena;
   hud: Hud;
   /**
-   * Imagem conceitual opcional do quadro (ex.: "/quadros/quadro-1.webp" em public/).
-   * Sem imagem, o quadro usa a cena ilustrada por código. Use só arquivos locais.
+   * Ilustração do quadro (arquivo local em public/quadros/). Com imagem, ela é a arte do quadro;
+   * sem imagem, o quadro usa a cena ilustrada por código. Originais em docs/frames/.
    */
   imagem?: string;
+  /** Versão menor para o celular (até 639 px). */
+  imagemCelular?: string;
+  /** Recorte no celular, onde o quadro é alto e estreito (classe object-position do Tailwind). */
+  imagemFoco?: string;
 }
 
 /** Os 3 quadros da história (base das 3 imagens conceituais). */
@@ -51,6 +55,9 @@ export const PAINEIS: ComicPanel[] = [
     balao: "Preciso de um sistema.",
     sfx: "TRIIIM!",
     cena: "caos",
+    imagem: "/quadros/quadro-1-caos-1440.webp",
+    imagemCelular: "/quadros/quadro-1-caos-960.webp",
+    imagemFoco: "object-[32%_50%]",
     hud: { xp: 0, patente: "Sem patente", cor: "#5b6172", ofensiva: 0, combo: 0 },
   },
   {
@@ -62,6 +69,9 @@ export const PAINEIS: ComicPanel[] = [
     balao: "Isso contou? Contou.",
     sfx: "VRUUUM!",
     cena: "ativacao",
+    imagem: "/quadros/quadro-2-ativacao-1440.webp",
+    imagemCelular: "/quadros/quadro-2-ativacao-960.webp",
+    imagemFoco: "object-[50%_50%]",
     hud: { xp: 640, patente: "Bronze II", cor: "#CD7F32", ofensiva: 7, combo: 2 },
   },
   {
@@ -73,6 +83,9 @@ export const PAINEIS: ComicPanel[] = [
     balao: "Satoshi, sua vez.",
     sfx: "KABOOM!",
     cena: "ascensao",
+    imagem: "/quadros/quadro-3-ascensao-1440.webp",
+    imagemCelular: "/quadros/quadro-3-ascensao-960.webp",
+    imagemFoco: "object-[40%_50%]",
     hud: { xp: 35000, patente: "Lenda da Forja", cor: "#F97316", ofensiva: 120, combo: 2 },
   },
 ];
